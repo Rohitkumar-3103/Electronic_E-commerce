@@ -36,6 +36,10 @@ export default function CheckoutPage({ onNotify }) {
   const [zipCode, setZipCode] = useState(user?.zipCode || '');
   const [country, setCountry] = useState('India');
   const [paymentMethod, setPaymentMethod] = useState('Razorpay');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardName, setCardName] = useState(user?.name || '');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvc, setCardCvc] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [savingAddr, setSavingAddr] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
@@ -158,6 +162,14 @@ export default function CheckoutPage({ onNotify }) {
       onNotify?.('Please select or save a shipping address first.');
       setShowNewForm(true);
       return;
+    }
+
+    if (paymentMethod === 'RuPay Card') {
+      const digits = cardNumber.replace(/\D/g, '');
+      if (digits.length < 12 || !cardName.trim() || !cardExpiry.trim() || cardCvc.trim().length < 3) {
+        onNotify?.('Please enter valid RuPay Card details.');
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -435,6 +447,80 @@ export default function CheckoutPage({ onNotify }) {
                   <strong>TechMart Electronics</strong> · <code>techmart@upi</code> (Demo)
                 </p>
                 <p>Scan QR with any bank or UPI app to pay ₹{total.toLocaleString('en-IN')}</p>
+              </div>
+            )}
+
+            {paymentMethod === 'RuPay Card' && (
+              <div className="rupay-card-section">
+                <div className="rupay-visual-card">
+                  <div className="rupay-card-top">
+                    <span className="rupay-emv-chip" aria-hidden="true" />
+                    <img src="/images/payment/RuPay.png" alt="RuPay" className="rupay-card-logo" />
+                  </div>
+                  <div className="rupay-card-number">
+                    {(cardNumber.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim()) ||
+                      '5144 4232 3123 1232'}
+                  </div>
+                  <div className="rupay-card-bottom">
+                    <div className="rupay-card-holder">
+                      {(cardName || 'YOUR NAME HERE').toUpperCase()}
+                    </div>
+                    <div className="rupay-card-expiry">
+                      <small>valid thru</small>
+                      <span>{cardExpiry || '11/28'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rupay-fields-grid">
+                  <label className="rupay-field">
+                    <span>Card Number *</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={19}
+                      placeholder="5144 4232 3123 1232"
+                      value={cardNumber}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, '').slice(0, 16);
+                        setCardNumber(raw.replace(/(.{4})/g, '$1 ').trim());
+                      }}
+                    />
+                  </label>
+                  <label className="rupay-field">
+                    <span>Name on Card *</span>
+                    <input
+                      type="text"
+                      placeholder="YOUR NAME HERE"
+                      value={cardName}
+                      onChange={(e) => setCardName(e.target.value)}
+                    />
+                  </label>
+                  <label className="rupay-field">
+                    <span>Expiry Date *</span>
+                    <input
+                      type="text"
+                      maxLength={5}
+                      placeholder="MM/YY"
+                      value={cardExpiry}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, '').slice(0, 4);
+                        setCardExpiry(raw.length > 2 ? `${raw.slice(0, 2)}/${raw.slice(2)}` : raw);
+                      }}
+                    />
+                  </label>
+                  <label className="rupay-field">
+                    <span>CVC *</span>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="•••"
+                      value={cardCvc}
+                      onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    />
+                  </label>
+                </div>
               </div>
             )}
 

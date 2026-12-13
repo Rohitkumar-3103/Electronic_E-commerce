@@ -4104,3 +4104,128 @@ h3,
     grid-template-columns: 1fr;
   }
 }
+
+/* RuPay Card Live Preview & Form */
+.rupay-card-section {
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rupay-visual-card {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  aspect-ratio: 1.586;
+  border-radius: 18px;
+  padding: 1.35rem 1.5rem;
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.rupay-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rupay-emv-chip {
+  width: 44px;
+  height: 32px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
+  border: 1px solid #ca8a04;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.rupay-card-logo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+}
+
+.rupay-card-number {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #1e293b;
+}
+
+.rupay-card-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rupay-card-holder {
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: #475569;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rupay-card-expiry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.1;
+}
+
+.rupay-card-expiry small {
+  font-size: 0.62rem;
+  text-transform: lowercase;
+  color: #64748b;
+  font-family: inherit;
+}
+
+.rupay-card-expiry span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.rupay-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.rupay-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.rupay-field input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--border);
+  border-radius: 0;
+  padding: 0.45rem 0.15rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.rupay-field input:focus {
+  border-bottom-color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .rupay-fields-grid {
+    grid-template-columns: 1fr;
+  }
+}
