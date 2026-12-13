@@ -7,18 +7,23 @@ A modern full-stack electronics e-commerce web application built with **React 19
   - Interactive SVG hanging lamp powered by **GSAP** (bounce drop-in, elastic cord pull & sway, wire snap-tight, bulb flicker, traveling light pulse, ambient light particles, 3D cursor tilt, and login success burst)
   - 7 glow color modes: `Auto`, `Cyan`, `Violet`, `Magenta`, `Amber`, `Lime`, and `Original`
   - `OFFLINE` / `ONLINE` power lock (flip between Login and Register anytime; forms unlock once the lamp powers the panel on)
-  - Email/Password login & signup with **Gmail OTP Verification** (`nodemailer`), **Forgot Password**, show/hide password toggle, and **GitHub / Google** sign-in options
+  - **HS256 JWT Authentication**, **Google & GitHub OAuth 2.0**, **Gmail OTP Verification** (`nodemailer`), **Forgot Password**, and show/hide password toggle
+- **Role-Based Backend Security**
+  - `requireAuth`, `requireAdmin`, and `requireSelfOrAdmin` middleware protecting admin, user profile, address, product, and order routes
+  - Signed email verification tokens and server-side order price, shipping, and stock validation
 - **Product Browsing, Search & Filtering** by category, keyword, and sort order
-- **Product Details (`/product/:id`)** with technical specifications and stock status
+- **Product Details (`/product/:id`)** with technical specifications, ratings, and customer reviews
 - **Wishlist & Shopping Cart** persisted via `localStorage` and Redux Toolkit
-- **Checkout & Order Placement** with **Navi UPI QR Code** / UPI / Card / COD options and automatic stock updates
-- **Profile, Saved Addresses, Order History & Contact** management
+- **Checkout & Genuine Payment Integration (`/checkout`)**
+  - **Razorpay (UPI / Card)** live checkout with server-side order creation (`/payments/create-order`) and `HMAC-SHA256` signature verification (`/payments/verify`)
+  - **UPI Payment / BHIM UPI** QR Code, **Interactive RuPay Card** live preview & form, and **Cash on Delivery (COD)**
+- **Profile, Saved Addresses, Order History, About & Contact** pages with split-showcase **About** hero card
 - **Day / Night Theme Switch** with smooth animated transitions
 - **Admin Dashboard (`/admin`)** for **Product** (Add/Edit/Delete), **User** (Role & Delete), and **Order** (Status updates) management
 
 ## Technologies Used
 - **Frontend:** React 19, Redux Toolkit, React Router DOM, GSAP, Lucide React, HTML5, CSS3, Vite
-- **Backend:** Node.js, Express, MongoDB (Mongoose), Nodemailer, CORS, dotenv
+- **Backend:** Node.js, Express, MongoDB (Mongoose), HS256 JWT (`node:crypto`), Razorpay REST API, Google & GitHub OAuth 2.0, Nodemailer, CORS, dotenv
 
 ## Demo Credentials
 - **Customer:** `alex@techmart.com` / `user123`
@@ -29,7 +34,11 @@ A modern full-stack electronics e-commerce web application built with **React 19
    ```bash
    npm run install:all
    ```
-2. Configure `server/.env` with your MongoDB URI and Gmail credentials (for OTP verification emails).
+2. Configure `server/.env` (see `server/.env.example`) with:
+   - `MONGODB_URI`, `JWT_SECRET`
+   - `GMAIL_USER` & `GMAIL_APP_PASSWORD` (for OTP & verification emails)
+   - `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET` (for live Razorpay Test/Live Checkout)
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (for OAuth 2.0)
 3. Start the Express + MongoDB backend (`http://localhost:5000`):
    ```bash
    npm run dev:server
