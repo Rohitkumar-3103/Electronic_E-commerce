@@ -603,16 +603,6 @@ export default function AuthPage({ mode = 'login', onNotify }) {
                   type="button"
                   className="demo-pill"
                   onClick={() => {
-                    setLoginEmail('admin@techmart.com');
-                    setLoginPassword('admin123');
-                  }}
-                >
-                  Admin: admin@techmart.com / admin123
-                </button>
-                <button
-                  type="button"
-                  className="demo-pill"
-                  onClick={() => {
                     setLoginEmail('alex@techmart.com');
                     setLoginPassword('user123');
                   }}

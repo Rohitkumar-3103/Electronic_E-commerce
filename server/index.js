@@ -40,27 +40,36 @@ function writeJsonDb(data) {
 }
 
 async function seedDefaultUsers() {
-  const defaults = [
-    {
-      name: 'Admin User',
-      email: 'admin@techmart.com',
-      password: hashPassword('admin123'),
-      role: 'admin',
-      provider: 'local'
-    },
-    {
-      name: 'Alex Rivera',
-      email: 'alex@techmart.com',
-      password: hashPassword('user123'),
-      role: 'user',
-      provider: 'local'
+  // Provision initial admin only when explicitly configured via environment variables
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (adminEmail && adminPassword) {
+    const adminExists = await User.findOne({ email: adminEmail });
+    if (!adminExists) {
+      await User.create({
+        name: 'Admin User',
+        email: adminEmail,
+        password: hashPassword(String(adminPassword)),
+        role: 'admin',
+        provider: 'local',
+        emailVerified: true
+      });
     }
-  ];
+  }
 
-  for (const u of defaults) {
-    const exists = await User.findOne({ email: u.email });
+  // Seed non-privileged demo customer account in non-production environments
+  if (process.env.NODE_ENV !== 'production') {
+    const demoEmail = 'alex@techmart.com';
+    const exists = await User.findOne({ email: demoEmail });
     if (!exists) {
-      await User.create(u);
+      await User.create({
+        name: 'Alex Rivera',
+        email: demoEmail,
+        password: hashPassword('user123'),
+        role: 'user',
+        provider: 'local',
+        emailVerified: true
+      });
     }
   }
 }
@@ -105,14 +114,15 @@ app.post('/auth/send-signup-otp', async (req, res) => {
       verifyUrl: `${clientUrl}/login?otp=${emailOtp}`
     });
 
-    const isProd = process.env.NODE_ENV === 'production';
+    const allowDemoFallback =
+      process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEMO_OTP === 'true';
     return res.json({
       ok: true,
       emailSent: emailResult.sent,
       message: emailResult.sent
         ? 'Verification OTP sent to your Gmail'
         : 'Verification OTP generated (configure server/.env for real Gmail)',
-      ...(!emailResult.sent && !isProd ? { demoEmailOtp: emailOtp } : {})
+      ...(!emailResult.sent && allowDemoFallback ? { demoEmailOtp: emailOtp } : {})
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -197,14 +207,15 @@ app.post('/auth/register', async (req, res) => {
       verifyUrl
     });
 
-    const isProd = process.env.NODE_ENV === 'production';
+    const allowDemoFallback =
+      process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEMO_OTP === 'true';
     return res.status(201).json({
       message: emailResult.sent
         ? 'Verification email sent to your Gmail inbox!'
         : 'Account created (configure server/.env to send real Gmail)',
       emailSent: emailResult.sent,
       user: user.toSafeJSON(),
-      ...(!emailResult.sent && !isProd ? { verificationToken: token } : {})
+      ...(!emailResult.sent && allowDemoFallback ? { verificationToken: token } : {})
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -468,12 +479,13 @@ app.post('/auth/forgot-password', async (req, res) => {
       verifyUrl: `${clientUrl}/forgot-password?email=${encodeURIComponent(user.email)}&code=${resetCode}`
     });
 
-    const isProd = process.env.NODE_ENV === 'production';
+    const allowDemoFallback =
+      process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEMO_OTP === 'true';
     return res.json({
       ok: true,
       emailSent: emailResult.sent,
       message: 'Password reset code sent to your email',
-      ...(!emailResult.sent && !isProd ? { demoResetCode: resetCode } : {})
+      ...(!emailResult.sent && allowDemoFallback ? { demoResetCode: resetCode } : {})
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
