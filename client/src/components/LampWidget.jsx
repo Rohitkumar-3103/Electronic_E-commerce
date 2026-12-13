@@ -51,8 +51,8 @@ export default function LampWidget({
         })
         .fromTo(
           bodyRef.current,
-          { rotation: 7, svgOrigin: '200 0' },
-          { rotation: 0, svgOrigin: '200 0', duration: 2.4, ease: 'elastic.out(1, 0.25)' },
+          { rotation: 7 },
+          { rotation: 0, duration: 2.4, ease: 'elastic.out(1, 0.25)', clearProps: 'transform' },
           0.95
         );
     }, rootRef);
@@ -85,8 +85,8 @@ export default function LampWidget({
       // pull-cord yank: lamp sways
       gsap.fromTo(
         bodyRef.current,
-        { rotation: isOn ? -3.5 : 2.5, svgOrigin: '200 0' },
-        { rotation: 0, svgOrigin: '200 0', duration: 2.2, ease: 'elastic.out(1, 0.28)' }
+        { rotation: isOn ? -3.5 : 2.5 },
+        { rotation: 0, duration: 2.2, ease: 'elastic.out(1, 0.28)', clearProps: 'transform' }
       );
 
       if (isOn) {
@@ -205,15 +205,6 @@ export default function LampWidget({
             </linearGradient>
           </defs>
 
-          {/* Volumetric light cone locked to bulb center (200, 152) */}
-          {isOn && (
-            <polygon
-              points="182,152 218,152 355,455 45,455"
-              fill="url(#lampBeamGrad)"
-              style={{ pointerEvents: 'none' }}
-            />
-          )}
-
           {/* Elastic power wire running smoothly to the auth panel edge */}
           <path
             ref={wireRef}
@@ -275,7 +266,16 @@ export default function LampWidget({
             style={{ filter: `drop-shadow(0 0 12px ${resolvedColor.hex})` }}
           />
 
-          <g ref={bodyRef}>
+          <g ref={bodyRef} style={{ transformOrigin: '200px 0px' }}>
+          {/* Volumetric light cone locked to bulb center (200, 152) */}
+          {isOn && (
+            <polygon
+              points="182,152 218,152 355,455 45,455"
+              fill="url(#lampBeamGrad)"
+              style={{ pointerEvents: 'none' }}
+            />
+          )}
+
           {/* Ceiling suspension wire (locked to cap center) */}
           <line
             x1="200"
