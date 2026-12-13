@@ -2,9 +2,21 @@ import { useEffect, useState } from 'react';
 import { Check, CheckCircle2, CreditCard, Lock, MapPin, Plus, Printer, ShieldCheck, Trash2 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest } from '../api.js';
 import { addSavedAddress, deleteSavedAddress } from '../store/authSlice.js';
 import { clearCart } from '../store/cartSlice.js';
-import { placeOrder } from '../store/ordersSlice.js';
+import { placeOrder, verifyRazorpayOrder } from '../store/ordersSlice.js';
+
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export default function CheckoutPage({ onNotify }) {
   const dispatch = useDispatch();
@@ -155,6 +167,61 @@ export default function CheckoutPage({ onNotify }) {
       const shippingAddress = activeAddr
         ? `${activeAddr.address}, ${activeAddr.city}, ${activeAddr.state}, ${activeAddr.zipCode}, ${activeAddr.country}`
         : `${address.trim()}, ${city.trim()}, ${stateName.trim()}, ${zipCode.trim()}, ${country.trim()}`;
+
+      if (paymentMethod === 'Razorpay') {
+        const orderInit = await apiRequest('/payments/create-order', {
+          method: 'POST',
+          body: JSON.stringify({
+            items: cart.map((i) => ({ productId: i.id, quantity: i.quantity }))
+          })
+        });
+
+        if (orderInit.configured) {
+          const loaded = await loadRazorpayScript();
+          if (!loaded || !window.Razorpay) {
+            throw new Error('Failed to load Razorpay checkout SDK');
+          }
+
+          await new Promise((resolve, reject) => {
+            const rzp = new window.Razorpay({
+              key: orderInit.keyId,
+              amount: orderInit.amount,
+              currency: orderInit.currency,
+              name: 'TechMart Electronics',
+              description: `Order for ${cart.length} item(s)`,
+              order_id: orderInit.razorpayOrderId,
+              prefill: { name: finalName, email: finalEmail },
+              theme: { color: '#4f46e5' },
+              handler: async (response) => {
+                try {
+                  const verifiedOrder = await dispatch(
+                    verifyRazorpayOrder({
+                      ...response,
+                      customerName: finalName,
+                      customerEmail: finalEmail,
+                      shippingAddress,
+                      paymentMethod: 'Razorpay',
+                      items: cart.map((i) => ({ productId: i.id, quantity: i.quantity }))
+                    })
+                  ).unwrap();
+                  dispatch(clearCart());
+                  setPlacedOrder(verifiedOrder);
+                  onNotify?.(`Payment verified! Order ${verifiedOrder.id} placed.`);
+                  resolve();
+                } catch (err) {
+                  reject(err);
+                }
+              },
+              modal: {
+                ondismiss: () => reject(new Error('Payment cancelled'))
+              }
+            });
+            rzp.open();
+          });
+          return;
+        }
+        onNotify?.('Razorpay test keys not set in server/.env — using standard order placement.');
+      }
 
       const order = await dispatch(
         placeOrder({
@@ -327,6 +394,7 @@ export default function CheckoutPage({ onNotify }) {
 
             <div className="payment-grid">
               {[
+                { id: 'Razorpay', label: 'Razorpay (UPI/Card)', img: '/images/payment/UPI.png' },
                 { id: 'UPI Payment', label: 'UPI Payment', img: '/images/payment/UPI.png' },
                 { id: 'Navi UPI', label: 'Navi UPI', img: '/images/payment/navi.png' },
                 { id: 'RuPay Card', label: 'RuPay Card', img: '/images/payment/RuPay.png' },

@@ -41,17 +41,20 @@ export const placeOrder = createAsyncThunk(
       })
     });
 
-    await Promise.all(
-      cartItems.map((item) =>
-        apiRequest(`/products/${item.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ stock: Math.max(0, item.stock - item.quantity) })
-        })
-      )
-    );
-
     dispatch(fetchProducts());
     return newOrder;
+  }
+);
+
+export const verifyRazorpayOrder = createAsyncThunk(
+  'orders/verifyRazorpayOrder',
+  async (payload, { dispatch }) => {
+    const order = await apiRequest('/payments/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    dispatch(fetchProducts());
+    return order;
   }
 );
 
@@ -87,6 +90,9 @@ const ordersSlice = createSlice({
         state.error = action.error.message;
       })
       .addCase(placeOrder.fulfilled, (state, action) => {
+        state.items.unshift(action.payload);
+      })
+      .addCase(verifyRazorpayOrder.fulfilled, (state, action) => {
         state.items.unshift(action.payload);
       })
       .addCase(updateOrderStatus.fulfilled, (state, action) => {

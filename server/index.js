@@ -2,6 +2,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -485,33 +486,21 @@ app.post('/products/:id/reviews', requireAuth, (req, res) => {
   return res.status(201).json(product);
 });
 
-// --- Orders Routes (db.json) ---
-app.get('/orders', requireAuth, (req, res) => {
-  const orders = readJsonDb().orders || [];
-  if (req.auth.role === 'admin') {
-    return res.json(orders);
+function computeVerifiedOrder(db, rawItems) {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    return { error: 'Order must contain at least one item', status: 400 };
   }
-  return res.json(orders.filter((o) => String(o.userId) === String(req.auth.id)));
-});
-
-app.post('/orders', requireAuth, (req, res) => {
-  const db = readJsonDb();
-  const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
-  if (rawItems.length === 0) {
-    return res.status(400).json({ error: 'Order must contain at least one item' });
-  }
-
   let subtotal = 0;
   const verifiedItems = [];
 
   for (const item of rawItems) {
     const prod = db.products.find((p) => String(p.id) === String(item.productId));
     if (!prod) {
-      return res.status(404).json({ error: `Product not found: ${item.productId}` });
+      return { error: `Product not found: ${item.productId}`, status: 404 };
     }
     const qty = Math.max(1, Number(item.quantity || 1));
     if (Number(prod.stock) < qty) {
-      return res.status(400).json({ error: `Insufficient stock for ${prod.name}` });
+      return { error: `Insufficient stock for ${prod.name}`, status: 400 };
     }
     const unitPrice = Number(prod.price);
     subtotal += unitPrice * qty;
@@ -524,21 +513,159 @@ app.post('/orders', requireAuth, (req, res) => {
     });
   }
 
-  // Deduct verified stock
-  for (const item of verifiedItems) {
+  const shipping = subtotal >= 5000 ? 0 : 199;
+  return {
+    verifiedItems,
+    subtotal,
+    shipping,
+    total: subtotal + shipping
+  };
+}
+
+// --- Payments Routes (Razorpay) ---
+app.post('/payments/create-order', requireAuth, async (req, res) => {
+  try {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keyId || !keySecret) {
+      return res.json({
+        configured: false,
+        message: 'Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to server/.env to enable live Razorpay checkout.'
+      });
+    }
+
+    const db = readJsonDb();
+    const calc = computeVerifiedOrder(db, req.body.items);
+    if (calc.error) {
+      return res.status(calc.status).json({ error: calc.error });
+    }
+
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${authHeader}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        amount: Math.round(calc.total * 100),
+        currency: 'INR',
+        receipt: `rcpt_${Date.now()}`
+      })
+    });
+
+    const rzpData = await rzpRes.json();
+    if (!rzpRes.ok) {
+      return res.status(502).json({ error: rzpData?.error?.description || 'Failed to create Razorpay order' });
+    }
+
+    return res.json({
+      configured: true,
+      keyId,
+      razorpayOrderId: rzpData.id,
+      amount: rzpData.amount,
+      currency: rzpData.currency
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/payments/verify', requireAuth, (req, res) => {
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keySecret) {
+    return res.status(400).json({ error: 'Razorpay is not configured on the server' });
+  }
+
+  const {
+    razorpay_order_id,
+    razorpay_payment_id,
+    razorpay_signature,
+    customerName,
+    customerEmail,
+    shippingAddress,
+    paymentMethod,
+    items
+  } = req.body;
+
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    return res.status(400).json({ error: 'Missing Razorpay payment verification fields' });
+  }
+
+  const expectedSig = crypto
+    .createHmac('sha256', keySecret)
+    .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+    .digest('hex');
+
+  const sigBuf = Buffer.from(String(razorpay_signature));
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return res.status(400).json({ error: 'Invalid Razorpay payment signature' });
+  }
+
+  const db = readJsonDb();
+  const calc = computeVerifiedOrder(db, items);
+  if (calc.error) {
+    return res.status(calc.status).json({ error: calc.error });
+  }
+
+  for (const item of calc.verifiedItems) {
     const prod = db.products.find((p) => String(p.id) === String(item.productId));
     if (prod) prod.stock = Math.max(0, Number(prod.stock) - item.quantity);
   }
 
-  const shipping = subtotal >= 5000 ? 0 : 99;
+  const order = {
+    id: `ORD-${Date.now()}`,
+    userId: req.auth.id,
+    customerName,
+    customerEmail,
+    shippingAddress,
+    paymentMethod: paymentMethod || 'Razorpay',
+    paymentStatus: 'Paid',
+    razorpayOrderId: razorpay_order_id,
+    razorpayPaymentId: razorpay_payment_id,
+    items: calc.verifiedItems,
+    subtotal: calc.subtotal,
+    shipping: calc.shipping,
+    total: calc.total,
+    status: 'Processing',
+    createdAt: new Date().toISOString()
+  };
+
+  db.orders.unshift(order);
+  writeJsonDb(db);
+  return res.status(201).json(order);
+});
+
+// --- Orders Routes (db.json) ---
+app.get('/orders', requireAuth, (req, res) => {
+  const orders = readJsonDb().orders || [];
+  if (req.auth.role === 'admin') {
+    return res.json(orders);
+  }
+  return res.json(orders.filter((o) => String(o.userId) === String(req.auth.id)));
+});
+
+app.post('/orders', requireAuth, (req, res) => {
+  const db = readJsonDb();
+  const calc = computeVerifiedOrder(db, req.body.items);
+  if (calc.error) {
+    return res.status(calc.status).json({ error: calc.error });
+  }
+
+  for (const item of calc.verifiedItems) {
+    const prod = db.products.find((p) => String(p.id) === String(item.productId));
+    if (prod) prod.stock = Math.max(0, Number(prod.stock) - item.quantity);
+  }
+
   const order = {
     ...req.body,
     id: `ORD-${Date.now()}`,
     userId: req.auth.id,
-    items: verifiedItems,
-    subtotal,
-    shipping,
-    total: subtotal + shipping,
+    items: calc.verifiedItems,
+    subtotal: calc.subtotal,
+    shipping: calc.shipping,
+    total: calc.total,
     status: 'Processing',
     createdAt: new Date().toISOString()
   };
