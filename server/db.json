@@ -1,0 +1,1206 @@
+{
+  "products": [
+    {
+      "id": "1",
+      "name": "Apple MacBook Pro 16\"",
+      "brand": "Apple",
+      "category": "Laptops",
+      "price": 199900,
+      "originalPrice": 219900,
+      "rating": 5,
+      "reviewsCount": 1,
+      "stock": 11,
+      "featured": true,
+      "badge": "HOT",
+      "image": "/images/product/macbook.jpg",
+      "description": "High-performance MacBook Pro with M-series silicon, Liquid Retina XDR display, and all-day battery life.",
+      "specs": {
+        "Processor": "Apple M-Series Pro",
+        "RAM": "18GB Unified Memory",
+        "Storage": "512GB NVMe SSD",
+        "Display": "16.2-inch Liquid Retina XDR"
+      },
+      "reviews": [
+        {
+          "id": "rev-1796941676729",
+          "userName": "Admin User",
+          "rating": 5,
+          "comment": "good Nice",
+          "createdAt": "2026-12-10T22:27:56.729Z"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "iPhone 16 Pro Max",
+      "brand": "Apple",
+      "category": "Smartphones",
+      "price": 139999,
+      "originalPrice": 144999,
+      "rating": 4.9,
+      "reviewsCount": 245,
+      "stock": 26,
+      "featured": true,
+      "badge": "HOT",
+      "image": "/images/product/iphone16.jpg",
+      "description": "Titanium flagship smartphone with 48MP Fusion camera, A18 Pro chip, and 120Hz ProMotion display.",
+      "specs": {
+        "Display": "6.9-inch Super Retina XDR",
+        "Chip": "A18 Pro",
+        "Storage": "256GB",
+        "Camera": "48MP Triple Camera"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Samsung Galaxy S25 Ultra",
+      "brand": "Samsung",
+      "category": "Smartphones",
+      "price": 119999,
+      "originalPrice": 129999,
+      "rating": 4.8,
+      "reviewsCount": 162,
+      "stock": 21,
+      "featured": true,
+      "badge": "TRENDING",
+      "image": "/images/product/s25.jpg",
+      "description": "Flagship Android powerhouse with built-in S Pen, 200MP quad camera, and Galaxy AI productivity suite.",
+      "specs": {
+        "Display": "6.8-inch Dynamic AMOLED 2X",
+        "Storage": "512GB",
+        "Camera": "200MP Quad Telephoto",
+        "Battery": "5000mAh"
+      }
+    },
+    {
+      "id": "4",
+      "name": "ASUS ROG Zephyrus G16",
+      "brand": "ASUS",
+      "category": "Laptops",
+      "price": 154999,
+      "originalPrice": 169999,
+      "rating": 4.8,
+      "reviewsCount": 97,
+      "stock": 7,
+      "featured": true,
+      "badge": "GAMING",
+      "image": "/images/product/asus-rog-g16.png",
+      "description": "Ultra-slim OLED gaming and creator laptop powered by RTX graphics and high-refresh Nebula display.",
+      "specs": {
+        "Processor": "Intel Core Ultra 9",
+        "GPU": "NVIDIA GeForce RTX 4070",
+        "RAM": "32GB DDR5",
+        "Storage": "1TB SSD"
+      }
+    },
+    {
+      "id": "5",
+      "name": "Dell XPS 15 OLED",
+      "brand": "Dell",
+      "category": "Laptops",
+      "price": 134999,
+      "originalPrice": 149999,
+      "rating": 4.7,
+      "reviewsCount": 112,
+      "stock": 16,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/dell.jpg",
+      "description": "CNC machined aluminum ultrabook with InfinityEdge 3.5K OLED touch display.",
+      "specs": {
+        "Display": "15.6-inch 3.5K OLED",
+        "RAM": "16GB DDR5",
+        "Storage": "512GB SSD",
+        "Weight": "1.86 kg"
+      }
+    },
+    {
+      "id": "6",
+      "name": "HP Spectre x360",
+      "brand": "HP",
+      "category": "Laptops",
+      "price": 119999,
+      "originalPrice": 132999,
+      "rating": 4.6,
+      "reviewsCount": 76,
+      "stock": 11,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/hp.jpg",
+      "description": "Convertible 2-in-1 laptop with 360-degree hinge, stylus support, and studio-tuned audio.",
+      "specs": {
+        "Display": "14-inch 2.8K OLED Touch",
+        "RAM": "16GB",
+        "Storage": "1TB SSD",
+        "Battery": "Up to 15 hrs"
+      }
+    },
+    {
+      "id": "7",
+      "name": "Lenovo ThinkPad X1 Carbon",
+      "brand": "Lenovo",
+      "category": "Laptops",
+      "price": 128999,
+      "originalPrice": 142999,
+      "rating": 4.8,
+      "reviewsCount": 89,
+      "stock": 19,
+      "featured": false,
+      "badge": "BUSINESS",
+      "image": "/images/product/lenovo.jpg",
+      "description": "Featherweight carbon-fiber enterprise laptop built for durability, security, and long-haul travel.",
+      "specs": {
+        "Weight": "1.09 kg",
+        "RAM": "16GB LPDDR5",
+        "Storage": "512GB Gen4 SSD",
+        "Security": "Fingerprint + IR Camera"
+      }
+    },
+    {
+      "id": "8",
+      "name": "iPhone 15 Pro",
+      "brand": "Apple",
+      "category": "Smartphones",
+      "price": 99999,
+      "originalPrice": 114999,
+      "rating": 4.8,
+      "reviewsCount": 310,
+      "stock": 18,
+      "featured": false,
+      "badge": "VALUE",
+      "image": "/images/product/iphone15pro.jpg",
+      "description": "Aerospace-grade titanium smartphone with USB-C 10Gbps transfer and ProRAW photography.",
+      "specs": {
+        "Chip": "A17 Pro",
+        "Storage": "128GB",
+        "Display": "6.1-inch 120Hz OLED",
+        "Body": "Grade 5 Titanium"
+      }
+    },
+    {
+      "id": "9",
+      "name": "OnePlus 13 5G",
+      "brand": "OnePlus",
+      "category": "Smartphones",
+      "price": 69999,
+      "originalPrice": 74999,
+      "rating": 4.7,
+      "reviewsCount": 134,
+      "stock": 25,
+      "featured": false,
+      "badge": "FAST CHARGE",
+      "image": "/images/product/oneplus13.jpg",
+      "description": "Hasselblad-tuned flagship with 100W SuperVOOC charging and ultra-smooth OxygenOS.",
+      "specs": {
+        "Charging": "100W Wired / 50W Wireless",
+        "RAM": "16GB",
+        "Storage": "256GB",
+        "Battery": "6000mAh"
+      }
+    },
+    {
+      "id": "10",
+      "name": "Google Pixel 9 Pro",
+      "brand": "Google",
+      "category": "Smartphones",
+      "price": 84999,
+      "originalPrice": 92999,
+      "rating": 4.8,
+      "reviewsCount": 148,
+      "stock": 17,
+      "featured": false,
+      "badge": "AI CAMERA",
+      "image": "/images/product/pixel9.jpg",
+      "description": "Pure Android experience with Tensor G4, Super Actua display, and 7 years of OS updates.",
+      "specs": {
+        "Chip": "Google Tensor G4",
+        "Camera": "50MP + 48MP + 48MP",
+        "Storage": "256GB",
+        "Updates": "7 Years"
+      }
+    },
+    {
+      "id": "11",
+      "name": "Nothing Phone (3)",
+      "brand": "Nothing",
+      "category": "Smartphones",
+      "price": 49999,
+      "originalPrice": 54999,
+      "rating": 4.6,
+      "reviewsCount": 92,
+      "stock": 28,
+      "featured": false,
+      "badge": "DESIGN",
+      "image": "/images/product/nothing3.jpg",
+      "description": "Iconic transparent back with interactive Glyph Interface and clean minimalist OS.",
+      "specs": {
+        "Display": "6.7-inch LTPO AMOLED",
+        "Storage": "256GB",
+        "RAM": "12GB",
+        "Feature": "Glyph Interface"
+      }
+    },
+    {
+      "id": "12",
+      "name": "Apple Watch Series 10",
+      "brand": "Apple",
+      "category": "Wearables",
+      "price": 44999,
+      "originalPrice": 46900,
+      "rating": 4.8,
+      "reviewsCount": 175,
+      "stock": 34,
+      "featured": true,
+      "badge": "POPULAR",
+      "image": "/images/product/applewatch.jpg",
+      "description": "Thinnest Apple Watch ever with wide-angle OLED display, ECG, and sleep apnea notifications.",
+      "specs": {
+        "Case": "46mm Aluminum",
+        "Waterproof": "50m Swimproof",
+        "Sensors": "ECG, Heart Rate, Temp",
+        "Charging": "Fast Charge (80% in 30m)"
+      }
+    },
+    {
+      "id": "13",
+      "name": "Samsung Galaxy Watch 7",
+      "brand": "Samsung",
+      "category": "Wearables",
+      "price": 29999,
+      "originalPrice": 32999,
+      "rating": 4.6,
+      "reviewsCount": 88,
+      "stock": 24,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/galaxywatch.jpg",
+      "description": "Dual-frequency GPS fitness smartwatch with BioActive sensor and Energy Score insights.",
+      "specs": {
+        "Case": "44mm Armor Aluminum",
+        "GPS": "Dual-Frequency L1+L5",
+        "OS": "Wear OS",
+        "Battery": "425mAh"
+      }
+    },
+    {
+      "id": "14",
+      "name": "Studio ANC Wireless Headphones",
+      "brand": "SoundMax",
+      "category": "Audio",
+      "price": 22999,
+      "originalPrice": 26999,
+      "rating": 4.7,
+      "reviewsCount": 119,
+      "stock": 40,
+      "featured": true,
+      "badge": "TOP RATED",
+      "image": "/images/product/headphone.jpg",
+      "description": "Over-ear active noise-canceling headphones with plush memory foam and 40-hour playback.",
+      "specs": {
+        "ANC": "Hybrid Active Noise Canceling",
+        "Battery": "40 Hours",
+        "Bluetooth": "5.3 Multipoint",
+        "Charging": "USB-C Fast Charge"
+      }
+    },
+    {
+      "id": "15",
+      "name": "Noise Buds Pro Wireless",
+      "brand": "Noise",
+      "category": "Audio",
+      "price": 3999,
+      "originalPrice": 5999,
+      "rating": 4.5,
+      "reviewsCount": 210,
+      "stock": 55,
+      "featured": false,
+      "badge": "HOT DEAL",
+      "image": "/images/product/noise.jpg",
+      "description": "Compact ANC earbuds with quad-mic environmental noise cancellation and low-latency gaming mode.",
+      "specs": {
+        "Playtime": "45 hrs with case",
+        "WaterResistance": "IPX5",
+        "Latency": "45ms Low Latency",
+        "Drivers": "11mm Dynamic"
+      }
+    },
+    {
+      "id": "16",
+      "name": "BoomBox 360 Bluetooth Speaker",
+      "brand": "SoundMax",
+      "category": "Audio",
+      "price": 9999,
+      "originalPrice": 12499,
+      "rating": 4.7,
+      "reviewsCount": 94,
+      "stock": 28,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/speaker.jpg",
+      "description": "360-degree portable waterproof speaker with deep bass radiators and party-sync pairing.",
+      "specs": {
+        "Output": "40W RMS",
+        "Waterproof": "IP67 Dust & Water",
+        "Battery": "24 Hours",
+        "Connectivity": "Bluetooth 5.3 + AUX"
+      }
+    },
+    {
+      "id": "17",
+      "name": "PlayStation 5 Slim Console",
+      "brand": "Sony",
+      "category": "Gaming",
+      "price": 49990,
+      "originalPrice": 54990,
+      "rating": 4.9,
+      "reviewsCount": 420,
+      "stock": 15,
+      "featured": true,
+      "badge": "HOT",
+      "image": "/images/product/ps5.jpg",
+      "description": "Next-gen 4K 120Hz gaming console with ultra-high-speed 1TB SSD and DualSense haptic controller.",
+      "specs": {
+        "Storage": "1TB Custom SSD",
+        "Output": "Up to 4K 120fps / 8K",
+        "Audio": "Tempest 3D AudioTech",
+        "Controller": "DualSense Wireless"
+      }
+    },
+    {
+      "id": "18",
+      "name": "Xbox Series X 1TB",
+      "brand": "Microsoft",
+      "category": "Gaming",
+      "price": 47990,
+      "originalPrice": 52990,
+      "rating": 4.8,
+      "reviewsCount": 280,
+      "stock": 18,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/xbox.jpg",
+      "description": "12 teraflops of raw graphic processing power with Quick Resume and Xbox Game Pass support.",
+      "specs": {
+        "GPU": "12 TFLOPS RDNA 2",
+        "Storage": "1TB Custom NVMe",
+        "Resolution": "True 4K Gaming",
+        "Optical": "4K UHD Blu-ray"
+      }
+    },
+    {
+      "id": "19",
+      "name": "Mechanical RGB Gaming Keyboard",
+      "brand": "KeyPro",
+      "category": "Accessories",
+      "price": 7499,
+      "originalPrice": 8999,
+      "rating": 4.7,
+      "reviewsCount": 132,
+      "stock": 42,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/keyboard.jpg",
+      "description": "Hot-swappable mechanical keyboard with per-key RGB lighting and braided USB-C cable.",
+      "specs": {
+        "Switches": "Tactile Mechanical",
+        "Backlight": "16.8M Per-Key RGB",
+        "Keycaps": "Double-Shot PBT",
+        "AntiGhosting": "100% N-Key Rollover"
+      }
+    },
+    {
+      "id": "20",
+      "name": "Pro Wireless Gaming Mouse",
+      "brand": "KeyPro",
+      "category": "Accessories",
+      "price": 4499,
+      "originalPrice": 5499,
+      "rating": 4.8,
+      "reviewsCount": 165,
+      "stock": 50,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/mouse.jpg",
+      "description": "59g ultralight wireless mouse with 26,000 DPI optical sensor and 80-hour battery.",
+      "specs": {
+        "Weight": "59g",
+        "Sensor": "26K DPI Optical",
+        "PollingRate": "1000Hz Wireless",
+        "Battery": "80 Hours"
+      }
+    },
+    {
+      "id": "21",
+      "name": "20000mAh 65W PD PowerBank",
+      "brand": "VoltCharge",
+      "category": "Accessories",
+      "price": 3499,
+      "originalPrice": 4499,
+      "rating": 4.6,
+      "reviewsCount": 203,
+      "stock": 65,
+      "featured": false,
+      "badge": "ESSENTIAL",
+      "image": "/images/product/powerbank.jpg",
+      "description": "Airline-safe high-capacity USB-C PD power bank capable of fast-charging laptops and phones.",
+      "specs": {
+        "Capacity": "20,000mAh",
+        "Output": "65W USB-C Power Delivery",
+        "Ports": "2x USB-C, 1x USB-A",
+        "Display": "Digital Wattage LED"
+      }
+    },
+    {
+      "id": "22",
+      "name": "Boat Rockerz 450 Pro",
+      "brand": "boAt",
+      "category": "Audio",
+      "price": 2499,
+      "originalPrice": 3990,
+      "rating": 4.6,
+      "reviewsCount": 312,
+      "stock": 38,
+      "featured": false,
+      "badge": "HOT DEAL",
+      "image": "/images/product/p-1.jpg",
+      "description": "Lightweight wireless on-ear headphones with 40mm dynamic drivers, ASAP fast charge, and 70-hour playback.",
+      "specs": {
+        "Drivers": "40mm Dynamic",
+        "Playback": "Up to 70 Hours",
+        "Charging": "USB-C Fast Charge",
+        "Weight": "168g"
+      }
+    },
+    {
+      "id": "23",
+      "name": "Rocky Mountain Smart Watch",
+      "brand": "Fire-Boltt",
+      "category": "Wearables",
+      "price": 4999,
+      "originalPrice": 6999,
+      "rating": 4.7,
+      "reviewsCount": 185,
+      "stock": 25,
+      "featured": false,
+      "badge": "NEW",
+      "image": "/images/product/p-2.jpg",
+      "description": "Rugged outdoor smartwatch with Bluetooth calling, 100+ sports modes, and high-brightness display.",
+      "specs": {
+        "Display": "1.43\" AMOLED",
+        "Calling": "Bluetooth 5.2",
+        "WaterResistance": "IP68",
+        "Battery": "10 Days"
+      }
+    },
+    {
+      "id": "24",
+      "name": "Goggles Pro Wireless Earbuds",
+      "brand": "SoundMax",
+      "category": "Audio",
+      "price": 3499,
+      "originalPrice": 4999,
+      "rating": 4.5,
+      "reviewsCount": 142,
+      "stock": 30,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/p-3.jpg",
+      "description": "True wireless stereo earbuds with clear voice call ENC and pocket-friendly charging case.",
+      "specs": {
+        "ANC": "Quad-Mic ENC",
+        "Playtime": "36 Hours",
+        "Bluetooth": "5.3",
+        "WaterResistance": "IPX5"
+      }
+    },
+    {
+      "id": "25",
+      "name": "Printed Studio Over-Ear Headset",
+      "brand": "JBL",
+      "category": "Audio",
+      "price": 5999,
+      "originalPrice": 7499,
+      "rating": 4.8,
+      "reviewsCount": 210,
+      "stock": 22,
+      "featured": true,
+      "badge": "POPULAR",
+      "image": "/images/product/p-4.jpg",
+      "description": "Signature deep-bass wireless headphones with multipoint connectivity and foldable travel design.",
+      "specs": {
+        "Drivers": "40mm Pure Bass",
+        "Battery": "50 Hours",
+        "Weight": "220g",
+        "VoiceAssistant": "Siri & Google"
+      }
+    },
+    {
+      "id": "26",
+      "name": "Sony WH-CH720N Wireless",
+      "brand": "Sony",
+      "category": "Audio",
+      "price": 9990,
+      "originalPrice": 14990,
+      "rating": 4.8,
+      "reviewsCount": 265,
+      "stock": 19,
+      "featured": true,
+      "badge": "TOP RATED",
+      "image": "/images/product/p-5.jpg",
+      "description": "Ultra-lightweight noise canceling headphones powered by Integrated Processor V1 for crisp studio sound.",
+      "specs": {
+        "Processor": "Sony V1",
+        "Battery": "35 Hours (ANC On)",
+        "Weight": "192g",
+        "FastCharge": "3 min = 1 hr"
+      }
+    },
+    {
+      "id": "27",
+      "name": "Pulse Matte Edition Headphones",
+      "brand": "Beats",
+      "category": "Audio",
+      "price": 16900,
+      "originalPrice": 19900,
+      "rating": 4.7,
+      "reviewsCount": 128,
+      "stock": 14,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/p-7.jpg",
+      "description": "Spatial audio wireless headphones with Lossless USB-C audio and 40-hour battery endurance.",
+      "specs": {
+        "Audio": "Personalized Spatial Audio",
+        "Battery": "40 Hours",
+        "Ports": "USB-C & 3.5mm",
+        "Compatibility": "iOS & Android"
+      }
+    },
+    {
+      "id": "28",
+      "name": "Apex Titanium Smart Watch",
+      "brand": "Amazfit",
+      "category": "Wearables",
+      "price": 12999,
+      "originalPrice": 15999,
+      "rating": 4.8,
+      "reviewsCount": 174,
+      "stock": 20,
+      "featured": false,
+      "badge": "VALUE",
+      "image": "/images/product/p-9.jpg",
+      "description": "Sapphire-crystal fitness watch with offline maps, dual-band GPS, and 14-day battery life.",
+      "specs": {
+        "Display": "1.5\" AMOLED",
+        "GPS": "Dual-Band 6 Satellite",
+        "Battery": "14 Days",
+        "Frame": "Titanium Alloy"
+      }
+    },
+    {
+      "id": "29",
+      "name": "Lumina X1 Mirrorless Camera",
+      "brand": "Lumina",
+      "category": "Cameras",
+      "price": 89990,
+      "originalPrice": 99990,
+      "rating": 4.8,
+      "reviewsCount": 84,
+      "stock": 12,
+      "featured": true,
+      "badge": "PRO",
+      "image": "/images/product/camera-pro.jpg",
+      "description": "24MP mirrorless camera with 4K 60fps video and fast hybrid autofocus.",
+      "specs": {
+        "Sensor": "24MP APS-C",
+        "Video": "4K 60fps",
+        "Lens": "16-50mm Kit",
+        "Connectivity": "Wi-Fi & USB-C"
+      }
+    },
+    {
+      "id": "31",
+      "name": "AeroBuds Lite TWS",
+      "brand": "AeroAudio",
+      "category": "Audio",
+      "price": 1999,
+      "originalPrice": 2999,
+      "rating": 4.5,
+      "reviewsCount": 240,
+      "stock": 45,
+      "featured": false,
+      "badge": "VALUE",
+      "image": "/images/product/earbud-pro.jpg",
+      "description": "Featherweight wireless earbuds with touch controls and 30-hour battery case.",
+      "specs": {
+        "Bluetooth": "5.3",
+        "Playtime": "30 Hours",
+        "WaterResistance": "IPX4",
+        "Charging": "USB-C"
+      }
+    },
+    {
+      "id": "34",
+      "name": "ZenBook Ultra 14 OLED",
+      "brand": "ASUS",
+      "category": "Laptops",
+      "price": 109990,
+      "originalPrice": 124990,
+      "rating": 4.8,
+      "reviewsCount": 93,
+      "stock": 14,
+      "featured": true,
+      "badge": "POPULAR",
+      "image": "/images/product/laptop-pro.jpg",
+      "description": "Slim 14-inch OLED ultrabook with all-day battery and Thunderbolt 4 ports.",
+      "specs": {
+        "Display": "14\" 2.8K OLED",
+        "RAM": "16GB LPDDR5",
+        "Storage": "1TB NVMe SSD",
+        "Weight": "1.28 kg"
+      }
+    },
+    {
+      "id": "35",
+      "name": "Precision Wireless Mouse MX",
+      "brand": "LogiTech",
+      "category": "Accessories",
+      "price": 5499,
+      "originalPrice": 6499,
+      "rating": 4.9,
+      "reviewsCount": 205,
+      "stock": 40,
+      "featured": false,
+      "badge": "TOP RATED",
+      "image": "/images/product/mouse-pro.jpg",
+      "description": "Ergonomic multi-device wireless mouse with MagSpeed electromagnetic scroll wheel.",
+      "specs": {
+        "DPI": "8000 DPI Darkfield",
+        "Connectivity": "Bluetooth & Logi Bolt",
+        "Battery": "70 Days USB-C",
+        "Devices": "Up to 3"
+      }
+    },
+    {
+      "id": "36",
+      "name": "UltraSpeed 256GB USB-C Drive",
+      "brand": "SanDisk",
+      "category": "Accessories",
+      "price": 2199,
+      "originalPrice": 2899,
+      "rating": 4.7,
+      "reviewsCount": 310,
+      "stock": 80,
+      "featured": false,
+      "badge": "ESSENTIAL",
+      "image": "/images/product/pendrive-pro.jpg",
+      "description": "Dual USB-C & USB-A metal flash drive with 400MB/s read speeds.",
+      "specs": {
+        "Capacity": "256GB",
+        "ReadSpeed": "Up to 400MB/s",
+        "Connectors": "USB-C & USB 3.2",
+        "Body": "Swivel Metal"
+      }
+    },
+    {
+      "id": "37",
+      "name": "ThunderBass Stereo Speakers",
+      "brand": "JBL",
+      "category": "Audio",
+      "price": 14999,
+      "originalPrice": 17999,
+      "rating": 4.8,
+      "reviewsCount": 112,
+      "stock": 18,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/speakers-pro.jpg",
+      "description": "Powerful desktop & party stereo speaker system with deep bass and Bluetooth 5.3.",
+      "specs": {
+        "Output": "80W RMS",
+        "Inputs": "Bluetooth, AUX, USB",
+        "Bass": "Dual Passive Radiators",
+        "Build": "Matte Acoustic Mesh"
+      }
+    },
+    {
+      "id": "38",
+      "name": "ChronoFit Classic Smartwatch",
+      "brand": "Amazfit",
+      "category": "Wearables",
+      "price": 8999,
+      "originalPrice": 10999,
+      "rating": 4.6,
+      "reviewsCount": 138,
+      "stock": 29,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/watch-pro.jpg",
+      "description": "Stainless steel classic smartwatch with AMOLED always-on display and 12-day battery.",
+      "specs": {
+        "Display": "1.39\" AMOLED",
+        "Battery": "12 Days",
+        "Waterproof": "5 ATM",
+        "Sensors": "Heart Rate, SpO2, GPS"
+      }
+    },
+    {
+      "id": "39",
+      "name": "Apple AirPods Pro (2nd Gen)",
+      "brand": "Apple",
+      "category": "Audio",
+      "price": 21900,
+      "originalPrice": 24900,
+      "rating": 4.9,
+      "reviewsCount": 340,
+      "stock": 30,
+      "featured": true,
+      "badge": "BEST SELLER",
+      "image": "/images/product/apple_earphone_image.png",
+      "description": "Active Noise Cancellation with H2 chip, Adaptive Audio, and USB-C MagSafe charging case.",
+      "specs": {
+        "Chip": "Apple H2",
+        "ANC": "2x Active Noise Cancellation",
+        "Battery": "30 Hours with Case",
+        "Charging": "MagSafe & USB-C"
+      }
+    },
+    {
+      "id": "40",
+      "name": "Bose QuietComfort 45",
+      "brand": "Bose",
+      "category": "Audio",
+      "price": 24990,
+      "originalPrice": 29900,
+      "rating": 4.8,
+      "reviewsCount": 195,
+      "stock": 16,
+      "featured": true,
+      "badge": "TOP RATED",
+      "image": "/images/product/bose_headphone_image.png",
+      "description": "Iconic quiet, comfort, and TriPort acoustic architecture with Aware Mode.",
+      "specs": {
+        "ANC": "Acoustic Noise Cancelling",
+        "Battery": "24 Hours",
+        "Charging": "USB-C Fast Charge",
+        "Weight": "238g"
+      }
+    },
+    {
+      "id": "41",
+      "name": "Canon EOS R5 Mirrorless",
+      "brand": "Canon",
+      "category": "Cameras",
+      "price": 289990,
+      "originalPrice": 319990,
+      "rating": 4.9,
+      "reviewsCount": 72,
+      "stock": 6,
+      "featured": true,
+      "badge": "PRO",
+      "image": "/images/product/cannon_camera_image.png",
+      "description": "45MP full-frame mirrorless camera with 8K RAW video and 8-stop IBIS.",
+      "specs": {
+        "Sensor": "45MP Full-Frame CMOS",
+        "Video": "8K RAW / 4K 120fps",
+        "IBIS": "5-Axis up to 8 stops",
+        "Mount": "Canon RF"
+      }
+    },
+    {
+      "id": "42",
+      "name": "JBL Flip 6 SoundBox",
+      "brand": "JBL",
+      "category": "Audio",
+      "price": 9999,
+      "originalPrice": 11999,
+      "rating": 4.7,
+      "reviewsCount": 260,
+      "stock": 35,
+      "featured": false,
+      "badge": "POPULAR",
+      "image": "/images/product/jbl_soundbox_image.png",
+      "description": "Bold JBL Original Pro Sound with 2-way speaker system and IP67 waterproof design.",
+      "specs": {
+        "Output": "30W RMS",
+        "Waterproof": "IP67",
+        "Battery": "12 Hours",
+        "Feature": "PartyBoost"
+      }
+    },
+    {
+      "id": "43",
+      "name": "Smart 4K Home Projector",
+      "brand": "BenQ",
+      "category": "Accessories",
+      "price": 54990,
+      "originalPrice": 64990,
+      "rating": 4.7,
+      "reviewsCount": 64,
+      "stock": 9,
+      "featured": false,
+      "badge": "NEW",
+      "image": "/images/product/projector_image.png",
+      "description": "Ultra-bright 4K HDR smart projector with Android TV and built-in stereo speakers.",
+      "specs": {
+        "Resolution": "4K UHD (3840x2160)",
+        "Brightness": "3000 ANSI Lumens",
+        "OS": "Android TV Built-in",
+        "Ports": "2x HDMI, USB-C"
+      }
+    },
+    {
+      "id": "44",
+      "name": "Samsung Galaxy S23 5G",
+      "brand": "Samsung",
+      "category": "Smartphones",
+      "price": 54999,
+      "originalPrice": 64999,
+      "rating": 4.8,
+      "reviewsCount": 285,
+      "stock": 22,
+      "featured": false,
+      "badge": "VALUE",
+      "image": "/images/product/samsung_s23phone_image.png",
+      "description": "Compact flagship powered by Snapdragon 8 Gen 2 with 50MP Nightography camera.",
+      "specs": {
+        "Display": "6.1\" Dynamic AMOLED 2X",
+        "Chip": "Snapdragon 8 Gen 2",
+        "Storage": "256GB",
+        "Camera": "50MP Triple"
+      }
+    },
+    {
+      "id": "45",
+      "name": "Sony WF-1000XM5 Earbuds",
+      "brand": "Sony",
+      "category": "Audio",
+      "price": 19990,
+      "originalPrice": 24990,
+      "rating": 4.8,
+      "reviewsCount": 180,
+      "stock": 24,
+      "featured": false,
+      "badge": "HOT DEAL",
+      "image": "/images/product/sony_airbuds_image.png",
+      "description": "Industry-leading noise canceling true wireless earbuds with LDAC Hi-Res audio.",
+      "specs": {
+        "ANC": "Dual Processor V2 + QN2e",
+        "Codec": "LDAC, AAC, SBC",
+        "Battery": "24 Hours",
+        "WaterResistance": "IPX4"
+      }
+    },
+    {
+      "id": "46",
+      "name": "Garmin Venu 2 Smartwatch",
+      "brand": "Garmin",
+      "category": "Wearables",
+      "price": 32990,
+      "originalPrice": 37990,
+      "rating": 4.7,
+      "reviewsCount": 112,
+      "stock": 15,
+      "featured": false,
+      "badge": "",
+      "image": "/images/product/venu_watch_image.png",
+      "description": "AMOLED GPS fitness smartwatch with Body Battery energy monitoring and 11-day battery.",
+      "specs": {
+        "Display": "1.3\" AMOLED",
+        "Battery": "Up to 11 Days",
+        "GPS": "Multi-GNSS",
+        "Storage": "Up to 650 Songs"
+      }
+    },
+    {
+      "id": "47",
+      "name": "Pro Wireless Game Controller",
+      "brand": "Microsoft",
+      "category": "Gaming",
+      "price": 5490,
+      "originalPrice": 5990,
+      "rating": 4.8,
+      "reviewsCount": 215,
+      "stock": 40,
+      "featured": false,
+      "badge": "GAMING",
+      "image": "/images/product/md_controller_image.png",
+      "description": "Textured grip wireless controller with hybrid D-pad and USB-C / Bluetooth connectivity.",
+      "specs": {
+        "Connectivity": "Xbox Wireless & Bluetooth",
+        "Battery": "Up to 40 Hours",
+        "Audio": "3.5mm Stereo Jack",
+        "Compatibility": "PC, Xbox, Mobile"
+      }
+    }
+  ],
+  "users": [
+    {
+      "id": "u-admin",
+      "name": "Admin User",
+      "email": "admin@techmart.com",
+      "password": "admin123",
+      "role": "admin",
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "u-101",
+      "name": "Alex Rivera",
+      "email": "alex@techmart.com",
+      "password": "user123",
+      "role": "user",
+      "createdAt": "2026-12-02T12:30:00.000Z"
+    },
+    {
+      "id": "u-1796847571026",
+      "name": "Rohit Kumar Gupta",
+      "email": "seaemperor16@gmail.com",
+      "password": "rkg@123x",
+      "role": "user",
+      "createdAt": "2026-12-09T20:19:31.026Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-4125",
+      "userId": "6b1b009fe608a60bef6bcb13",
+      "customerName": "Rohit Kumar Gupta",
+      "customerEmail": "seaemperor16@gmail.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj, Prayaraj, Uttar Pradesh, 211015, India",
+      "paymentMethod": "Cash on Delivery",
+      "items": [
+        {
+          "productId": "10",
+          "name": "Google Pixel 9 Pro",
+          "price": 84999,
+          "quantity": 3,
+          "image": "/images/product/pixel9.jpg"
+        }
+      ],
+      "subtotal": 254997,
+      "shipping": 0,
+      "total": 254997,
+      "status": "Cancelled",
+      "createdAt": "2026-12-13T13:34:04.956Z"
+    },
+    {
+      "id": "ORD-9201",
+      "userId": "6b1afeb93db80abfb9a40eea",
+      "customerName": "Admin User",
+      "customerEmail": "admin@techmart.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj, Prayaraj, Uttar Pradesh, 211015, India",
+      "paymentMethod": "Navi UPI",
+      "items": [
+        {
+          "productId": "3",
+          "name": "Samsung Galaxy S25 Ultra",
+          "price": 119999,
+          "quantity": 1,
+          "image": "/images/product/s25.jpg"
+        }
+      ],
+      "subtotal": 119999,
+      "shipping": 0,
+      "total": 119999,
+      "status": "Cancelled",
+      "createdAt": "2026-12-11T19:12:24.756Z"
+    },
+    {
+      "id": "ORD-6333",
+      "userId": "6b1b009fe608a60bef6bcb13",
+      "customerName": "Rohit Kumar Gupta",
+      "customerEmail": "seaemperor16@gmail.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj, Prayaraj, Uttar Pradesh, 211015, India",
+      "paymentMethod": "Navi UPI",
+      "items": [
+        {
+          "productId": "1",
+          "name": "Apple MacBook Pro 16\"",
+          "price": 199900,
+          "quantity": 2,
+          "image": "/images/product/macbook.jpg"
+        },
+        {
+          "productId": "2",
+          "name": "iPhone 16 Pro Max",
+          "price": 139999,
+          "quantity": 1,
+          "image": "/images/product/iphone16.jpg"
+        }
+      ],
+      "subtotal": 539799,
+      "shipping": 0,
+      "total": 539799,
+      "status": "Processing",
+      "createdAt": "2026-12-11T18:52:32.401Z"
+    },
+    {
+      "id": "ORD-2654",
+      "userId": "6b1afeb93db80abfb9a40eea",
+      "customerName": "Admin User",
+      "customerEmail": "admin@techmart.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj, Prayaraj, Uttar Pradesh, 211015, India",
+      "paymentMethod": "Navi UPI",
+      "items": [
+        {
+          "productId": "1",
+          "name": "Apple MacBook Pro 16\"",
+          "price": 199900,
+          "quantity": 2,
+          "image": "/images/product/macbook.jpg"
+        }
+      ],
+      "subtotal": 399800,
+      "shipping": 0,
+      "total": 399800,
+      "status": "Cancelled",
+      "createdAt": "2026-12-10T22:26:35.555Z"
+    },
+    {
+      "id": "ORD-4369",
+      "userId": "6b1b009fe608a60bef6bcb13",
+      "customerName": "Rohit Kumar Gupta",
+      "customerEmail": "seaemperor16@gmail.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj, Prayaraj, Uttar Pradesh, 211015, India",
+      "paymentMethod": "Navi UPI",
+      "items": [
+        {
+          "productId": "4",
+          "name": "ASUS ROG Zephyrus G16",
+          "price": 154999,
+          "quantity": 2,
+          "image": "/images/product/asus.jpg"
+        },
+        {
+          "productId": "13",
+          "name": "Samsung Galaxy Watch 7",
+          "price": 29999,
+          "quantity": 2,
+          "image": "/images/product/galaxywatch.jpg"
+        },
+        {
+          "productId": "11",
+          "name": "Nothing Phone (3)",
+          "price": 49999,
+          "quantity": 2,
+          "image": "/images/product/nothing3.jpg"
+        }
+      ],
+      "subtotal": 469994,
+      "shipping": 0,
+      "total": 469994,
+      "status": "Processing",
+      "createdAt": "2026-12-10T21:31:58.449Z"
+    },
+    {
+      "id": "ORD-2479",
+      "userId": "6b1b009fe608a60bef6bcb13",
+      "customerName": "Rohit Kumar Gupta",
+      "customerEmail": "seaemperor16@gmail.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj, Prayaraj, Uttar Pradesh, 211015, India",
+      "paymentMethod": "Navi UPI",
+      "items": [
+        {
+          "productId": "6",
+          "name": "HP Spectre x360",
+          "price": 119999,
+          "quantity": 1,
+          "image": "/images/product/hp.jpg"
+        }
+      ],
+      "subtotal": 119999,
+      "shipping": 0,
+      "total": 119999,
+      "status": "Delivered",
+      "createdAt": "2026-12-10T22:39:32.447Z"
+    },
+    {
+      "id": "ORD-3536",
+      "userId": "6b1b009fe608a60bef6bcb13",
+      "customerName": "Rohit Kumar Gupta",
+      "customerEmail": "seaemperor16@gmail.com",
+      "customerPhone": "8709423933",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj",
+      "paymentMethod": "Navi UPI",
+      "items": [
+        {
+          "productId": "3",
+          "name": "Samsung Galaxy S25 Ultra",
+          "price": 119999,
+          "quantity": 1,
+          "image": "/images/product/s25.jpg"
+        },
+        {
+          "productId": "4",
+          "name": "ASUS ROG Zephyrus G16",
+          "price": 154999,
+          "quantity": 1,
+          "image": "/images/product/asus.jpg"
+        },
+        {
+          "productId": "8",
+          "name": "iPhone 15 Pro",
+          "price": 99999,
+          "quantity": 2,
+          "image": "/images/product/iphone15pro.jpg"
+        }
+      ],
+      "subtotal": 474996,
+      "shipping": 0,
+      "total": 474996,
+      "status": "Shipped",
+      "createdAt": "2026-12-10T21:51:42.717Z"
+    },
+    {
+      "id": "ORD-1001",
+      "userId": "u-101",
+      "customerName": "Alex Rivera",
+      "customerEmail": "alex@techmart.com",
+      "shippingAddress": "42 MG Road, Bengaluru, Karnataka 560001",
+      "paymentMethod": "UPI",
+      "items": [
+        {
+          "productId": "14",
+          "name": "Studio ANC Wireless Headphones",
+          "price": 22999,
+          "quantity": 1,
+          "image": "/images/product/headphone.jpg"
+        }
+      ],
+      "subtotal": 22999,
+      "shipping": 0,
+      "total": 22999,
+      "status": "Delivered",
+      "createdAt": "2026-12-03T15:10:00.000Z"
+    },
+    {
+      "id": "ORD-5974",
+      "userId": "u-admin",
+      "customerName": "Admin User",
+      "customerEmail": "admin@techmart.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj",
+      "paymentMethod": "UPI",
+      "items": [
+        {
+          "productId": "1",
+          "name": "Apple MacBook Pro 16\"",
+          "price": 199900,
+          "quantity": 1,
+          "image": "/images/product/macbook.jpg"
+        },
+        {
+          "productId": "2",
+          "name": "iPhone 16 Pro Max",
+          "price": 139999,
+          "quantity": 1,
+          "image": "/images/product/iphone16.jpg"
+        }
+      ],
+      "subtotal": 339899,
+      "shipping": 0,
+      "total": 339899,
+      "status": "Processing",
+      "createdAt": "2026-12-09T19:33:00.785Z"
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+import { useEffect, useState } from 'react';
+import { Check, CheckCircle2, CreditCard, Lock, MapPin, Plus, Printer, ShieldCheck, Trash2 } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useNavigate } from 'react-router-dom';
+import { addSavedAddress, deleteSavedAddress } from '../store/authSlice.js';
+import { clearCart } from '../store/cartSlice.js';
+import { placeOrder } from '../store/ordersSlice.js';
+
+export default function CheckoutPage({ onNotify }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.auth.user);
+  const cart = useSelector((state) => state.cart.items);
+  const savedAddresses = user?.addresses || [];
+
+  const [selectedAddressId, setSelectedAddressId] = useState(savedAddresses[0]?.id || null);
+  const [showNewForm, setShowNewForm] = useState(savedAddresses.length === 0);
+
+  const [customerName, setCustomerName] = useState(user?.name || '');
+  const [customerEmail, setCustomerEmail] = useState(user?.email || '');
+  const [address, setAddress] = useState(user?.address || '');
+  const [city, setCity] = useState(user?.city || '');
+  const [stateName, setStateName] = useState('');
+  const [zipCode, setZipCode] = useState(user?.zipCode || '');
+  const [country, setCountry] = useState('India');
+  const [paymentMethod, setPaymentMethod] = useState('Navi UPI');
+  const [submitting, setSubmitting] = useState(false);
+  const [savingAddr, setSavingAddr] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState(null);
+
+  useEffect(() => {
+    if (!selectedAddressId && savedAddresses.length > 0) {
+      setSelectedAddressId(savedAddresses[0].id);
+      setShowNewForm(false);
+    }
+  }, [savedAddresses, selectedAddressId]);
+
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const shipping = subtotal === 0 || subtotal >= 5000 ? 0 : 199;
+  const total = subtotal + shipping;
+
+  if (placedOrder) {
+    return (
+      <main className="container page-pad">
+        <div className="checkoutPath">
+          <div className="checkoutPath-step" completed="true">
+            <span className="checkoutPath-icon">
+              <MapPin size={18} />
+            </span>
+            <span className="checkoutPath-label">Shipping Details</span>
+          </div>
+          <div className="checkoutPath-step" completed="true">
+            <span className="checkoutPath-icon">
+              <CreditCard size={18} />
+            </span>
+            <span className="checkoutPath-label">Payment</span>
+          </div>
+          <div className="checkoutPath-step" completed="true">
+            <span className="checkoutPath-icon">
+              <CheckCircle2 size={18} />
+            </span>
+            <span className="checkoutPath-label">Confirmed</span>
+          </div>
+        </div>
+
+        <div
+          className="panel"
+          style={{ maxWidth: '520px', margin: '2rem auto', textAlign: 'center', padding: '2.75rem 2rem' }}
+        >
+          <CheckCircle2 size={58} color="#22c55e" style={{ margin: '0 auto 1rem' }} />
+          <h2 style={{ fontSize: '1.65rem', marginBottom: '0.5rem' }}>
+            Payment Successful 🎉
+          </h2>
+          <p style={{ color: 'var(--muted)', marginBottom: '1.6rem' }}>
+            Thank you for your purchase! Your order <strong>{placedOrder.id}</strong> (₹
+            {placedOrder.total.toLocaleString('en-IN')}) has been placed successfully.
+          </p>
+          <div style={{ display: 'grid', gap: '0.75rem' }}>
+            <button
+              type="button"
+              className="btn btn-secondary no-print"
+              style={{ width: '100%' }}
+              onClick={() => window.print()}
+            >
+              <Printer size={16} /> Print Receipt
+            </button>
+            <Link to="/" className="btn btn-primary no-print" style={{ width: '100%' }}>
+              Continue Shopping
+            </Link>
+            <Link to="/orders" className="btn btn-secondary no-print" style={{ width: '100%' }}>
+              View My Orders
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (cart.length === 0) {
+    return (
+      <main className="container page-pad">
+        <div className="panel" style={{ textAlign: 'center', padding: '3rem 1rem' }}>
+          <p style={{ color: 'var(--muted)', marginBottom: '1rem' }}>
+            Your cart is empty. Add items before checking out.
+          </p>
+          <Link to="/" className="btn btn-primary">
+            Back to Shop
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  async function handleSaveAddress(e) {
+    e.preventDefault();
+    setSavingAddr(true);
+    try {
+      const updatedUser = await dispatch(
+        addSavedAddress({
+          id: user.id,
+          addressData: {
+            fullName: customerName,
+            email: customerEmail,
+            address,
+            city,
+            state: stateName,
+            zipCode,
+            country
+          }
+        })
+      ).unwrap();
+      const newest = updatedUser.addresses[updatedUser.addresses.length - 1];
+      if (newest) setSelectedAddressId(newest.id);
+      setShowNewForm(false);
+      onNotify?.('Address saved!');
+    } catch (err) {
+      onNotify?.(err.message || 'Failed to save address');
+    } finally {
+      setSavingAddr(false);
+    }
+  }
+
+  async function handleCheckout() {
+    const activeAddr = savedAddresses.find((a) => a.id === selectedAddressId);
+    if (!activeAddr && (!customerName || !customerEmail || !address || !city || !stateName || !zipCode)) {
+      onNotify?.('Please select or save a shipping address first.');
+      setShowNewForm(true);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const finalName = activeAddr ? activeAddr.fullName : customerName;
+      const finalEmail = activeAddr ? activeAddr.email : customerEmail;
+      const shippingAddress = activeAddr
+        ? `${activeAddr.address}, ${activeAddr.city}, ${activeAddr.state}, ${activeAddr.zipCode}, ${activeAddr.country}`
+        : `${address.trim()}, ${city.trim()}, ${stateName.trim()}, ${zipCode.trim()}, ${country.trim()}`;
+
+      const order = await dispatch(
+        placeOrder({
+          userId: user.id,
+          customerName: finalName,
+          customerEmail: finalEmail,
+          shippingAddress,
+          paymentMethod,
+          cartItems: cart
+        })
+      ).unwrap();
+      dispatch(clearCart());
+      setPlacedOrder(order);
+      onNotify?.(`Order ${order.id} placed!`);
+    } catch (err) {
+      onNotify?.(err.message || 'Failed to place order');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const hasAddress = Boolean(savedAddresses.find((a) => a.id === selectedAddressId));
+
+  return (
+    <main className="container page-pad">
+      <div className="checkoutPath">
+        <div
+          className="checkoutPath-step"
+          completed={hasAddress ? 'true' : undefined}
+          active={!hasAddress ? 'true' : undefined}
+        >
+          <span className="checkoutPath-icon">
+            <MapPin size={18} />
+          </span>
+          <span className="checkoutPath-label">Shipping Details</span>
+        </div>
+        <div
+          className="checkoutPath-step"
+          active={hasAddress ? 'true' : undefined}
+        >
+          <span className="checkoutPath-icon">
+            <CreditCard size={18} />
+          </span>
+          <span className="checkoutPath-label">Payment</span>
+        </div>
+        <div className="checkoutPath-step">
+          <span className="checkoutPath-icon">
+            <CheckCircle2 size={18} />
+          </span>
+          <span className="checkoutPath-label">Confirmed</span>
+        </div>
+      </div>
+
+      <h1 style={{ fontSize: '1.75rem', marginBottom: '1.25rem' }}>Checkout</h1>
+
+      <div className="cart-layout">
+        <div className="panel" style={{ display: 'grid', gap: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <h2>Saved Addresses</h2>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowNewForm((prev) => !prev)}
+            >
+              <Plus size={15} /> Add New Address
+            </button>
+          </div>
+
+          {savedAddresses.length > 0 && (
+            <div style={{ display: 'grid', gap: '0.75rem' }}>
+              {savedAddresses.map((addr) => {
+                const isSelected = selectedAddressId === addr.id;
+                return (
+                  <div
+                    key={addr.id}
+                    className={`saved-address-card ${isSelected ? 'selected' : ''}`}
+                    onClick={() => {
+                      setSelectedAddressId(addr.id);
+                      setShowNewForm(false);
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                      <div>
+                        <strong>{addr.fullName}</strong>
+                        <div style={{ fontSize: '0.86rem', color: 'var(--muted)' }}>{addr.email}</div>
+                        <div style={{ fontSize: '0.88rem', marginTop: '0.2rem' }}>
+                          {addr.address}, {addr.city}, {addr.state}, {addr.zipCode}, {addr.country}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        style={{ padding: '0.38rem 0.7rem', fontSize: '0.82rem' }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          dispatch(deleteSavedAddress({ id: user.id, addressId: addr.id }));
+                          if (selectedAddressId === addr.id) setSelectedAddressId(null);
+                          onNotify?.('Address deleted');
+                        }}
+                      >
+                        <Trash2 size={14} /> Delete
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {showNewForm && (
+            <form onSubmit={handleSaveAddress} style={{ display: 'grid', gap: '0.85rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border)' }}>
+              <strong>New Shipping Address</strong>
+              <input
+                required
+                placeholder="Full Name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+              <input
+                required
+                type="email"
+                placeholder="Email"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+              />
+              <input
+                required
+                placeholder="Address (Street, Area)"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <input
+                  required
+                  placeholder="City"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                />
+                <input
+                  required
+                  placeholder="State"
+                  value={stateName}
+                  onChange={(e) => setStateName(e.target.value)}
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <input
+                  required
+                  placeholder="Zip Code"
+                  value={zipCode}
+                  onChange={(e) => setZipCode(e.target.value)}
+                />
+                <input
+                  required
+                  placeholder="Country"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                />
+              </div>
+              <button className="btn btn-primary" type="submit" disabled={savingAddr}>
+                {savingAddr ? 'Saving...' : 'Save & Continue'}
+              </button>
+            </form>
+          )}
+
+          <div className="payment-box-section">
+            <div className="payment-header">
+              <h3>Choose Payment Method</h3>
+            </div>
+
+            <div className="payment-grid">
+              {[
+                { id: 'UPI Payment', label: 'UPI Payment', img: '/images/payment/UPI.png' },
+                { id: 'Navi UPI', label: 'Navi UPI', img: '/images/payment/navi.png' },
+                { id: 'RuPay Card', label: 'RuPay Card', img: '/images/payment/RuPay.png' },
+                { id: 'BHIM UPI', label: 'BHIM UPI', img: '/images/payment/BHIM.png' },
+                { id: 'Cash on Delivery', label: 'Cash on Delivery', img: null }
+              ].map((m) => {
+                const selected = paymentMethod === m.id;
+                return (
+                  <button
+                    type="button"
+                    key={m.id}
+                    className={`payment-card ${selected ? 'selected' : ''}`}
+                    onClick={() => setPaymentMethod(m.id)}
+                  >
+                    {selected && (
+                      <span className="payment-check">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
+                    )}
+                    <div className="payment-logo-wrap">
+                      {m.img ? (
+                        <img src={m.img} alt={m.label} />
+                      ) : (
+                        <span style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--muted)' }}>
+                          COD
+                        </span>
+                      )}
+                    </div>
+                    <span className="payment-label">{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {['UPI Payment', 'Navi UPI', 'BHIM UPI'].includes(paymentMethod) && (
+              <div className="upi-qr-box">
+                <img src="/images/payment/upi-qr.jpg" alt="Scan & Pay via UPI QR" />
+                <p>
+                  <strong>TechMart Electronics</strong> · <code>techmart@upi</code> (Demo)
+                </p>
+                <p>Scan QR with any bank or UPI app to pay ₹{total.toLocaleString('en-IN')}</p>
+              </div>
+            )}
+
+            <button
+              className="pay-btn"
+              type="button"
+              disabled={submitting}
+              onClick={handleCheckout}
+            >
+              {submitting ? 'Processing...' : `Proceed To Pay (₹${total.toLocaleString('en-IN')})`}
+              <ShieldCheck size={18} />
+            </button>
+
+            <div className="secure-note">
+              <Lock size={13} /> 100% Secure Payments
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => navigate('/cart')}
+            >
+              Back to Cart
+            </button>
+          </div>
+        </div>
+
+        <div className="panel" style={{ height: 'fit-content' }}>
+          <h2 style={{ marginBottom: '1rem' }}>Items ({cart.length})</h2>
+          <div style={{ display: 'grid', gap: '0.65rem', marginBottom: '1rem' }}>
+            {cart.map((item) => (
+              <div
+                key={item.id}
+                style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}
+              >
+                <span>
+                  {item.name} ×{item.quantity}
+                </span>
+                <strong>₹{(item.price * item.quantity).toLocaleString('en-IN')}</strong>
+              </div>
+            ))}
+          </div>
+          <div
+            style={{
+              borderTop: '1px solid var(--border)',
+              paddingTop: '0.75rem',
+              display: 'grid',
+              gap: '0.4rem',
+              fontSize: '0.92rem'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: 'var(--muted)' }}>Subtotal</span>
+              <span>₹{subtotal.toLocaleString('en-IN')}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: 'var(--muted)' }}>Shipping</span>
+              <span>{shipping === 0 ? 'Free' : `₹${shipping}`}</span>
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontWeight: 800,
+                fontSize: '1.15rem',
+                marginTop: '0.25rem'
+              }}
+            >
+              <span>Total</span>
+              <span>₹{total.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

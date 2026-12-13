@@ -1,0 +1,509 @@
+import 'dotenv/config';
+import cors from 'cors';
+import express from 'express';
+import mongoose from 'mongoose';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Otp } from './models/Otp.js';
+import { User } from './models/User.js';
+import { sendVerificationEmail } from './utils/mailer.js';
+import { hashPassword, verifyPassword } from './utils/password.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DB_JSON_PATH = path.join(__dirname, 'db.json');
+
+const app = express();
+const PORT = Number(process.env.PORT) || 5000;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/techmart';
+
+app.use(cors());
+app.use(express.json());
+
+function readJsonDb() {
+  const raw = fs.readFileSync(DB_JSON_PATH, 'utf-8');
+  return JSON.parse(raw);
+}
+
+function writeJsonDb(data) {
+  fs.writeFileSync(DB_JSON_PATH, JSON.stringify(data, null, 2), 'utf-8');
+}
+
+async function seedDefaultUsers() {
+  const defaults = [
+    {
+      name: 'Admin User',
+      email: 'admin@techmart.com',
+      password: hashPassword('admin123'),
+      role: 'admin',
+      provider: 'local'
+    },
+    {
+      name: 'Alex Rivera',
+      email: 'alex@techmart.com',
+      password: hashPassword('user123'),
+      role: 'user',
+      provider: 'local'
+    }
+  ];
+
+  for (const u of defaults) {
+    const exists = await User.findOne({ email: u.email });
+    if (!exists) {
+      await User.create(u);
+    }
+  }
+}
+
+app.get('/health', (_req, res) => {
+  res.json({
+    ok: true,
+    mongoConnected: mongoose.connection.readyState === 1
+  });
+});
+
+// --- Auth Routes (MongoDB) ---
+app.post('/auth/send-signup-otp', async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: 'Name, email, and password are required' });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const existing = await User.findOne({ email: normalizedEmail });
+    if (existing) {
+      return res.status(409).json({ error: 'An account with this email already exists' });
+    }
+
+    const emailOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+    await Otp.deleteMany({ email: normalizedEmail });
+    await Otp.create({
+      email: normalizedEmail,
+      emailOtp,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000)
+    });
+
+    return res.json({
+      ok: true,
+      message: 'Verification OTP sent to your Gmail',
+      demoEmailOtp: emailOtp
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/auth/verify-signup-otp', async (req, res) => {
+  try {
+    const { name, email, password, emailOtp } = req.body;
+    if (!name || !email || !password || !emailOtp) {
+      return res.status(400).json({ error: 'All signup fields and Gmail OTP are required' });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+
+    const record = await Otp.findOne({ email: normalizedEmail });
+    if (!record) {
+      return res.status(400).json({ error: 'OTP expired or not found. Please request a new OTP.' });
+    }
+    if (record.emailOtp !== String(emailOtp).trim()) {
+      return res.status(400).json({ error: 'Invalid Gmail OTP' });
+    }
+
+    const existing = await User.findOne({ email: normalizedEmail });
+    if (existing) {
+      return res.status(409).json({ error: 'An account with this email already exists' });
+    }
+
+    const user = await User.create({
+      name: String(name).trim(),
+      email: normalizedEmail,
+      password: hashPassword(String(password)),
+      role: 'user',
+      provider: 'local',
+      emailVerified: true,
+      phoneVerified: false
+    });
+
+    await Otp.deleteMany({ email: normalizedEmail });
+    return res.status(201).json(user.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/auth/register', async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: 'Name, email, and password are required' });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const existing = await User.findOne({ email: normalizedEmail });
+    if (existing) {
+      return res.status(409).json({ error: 'An account with this email already exists' });
+    }
+
+    const user = await User.create({
+      name: String(name).trim(),
+      email: normalizedEmail,
+      password: hashPassword(String(password)),
+      role: 'user',
+      provider: 'local',
+      emailVerified: false,
+      phoneVerified: false
+    });
+
+    const token = Buffer.from(
+      JSON.stringify({ id: user._id.toString(), email: user.email, exp: Date.now() + 3600000 })
+    ).toString('base64url');
+
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const verifyUrl = `${clientUrl}/verify/${token}`;
+    const emailResult = await sendVerificationEmail({
+      to: user.email,
+      name: user.name,
+      verifyUrl
+    });
+
+    return res.status(201).json({
+      message: emailResult.sent
+        ? 'Verification email sent to your Gmail inbox!'
+        : 'Account created (configure server/.env to send real Gmail)',
+      emailSent: emailResult.sent,
+      user: user.toSafeJSON(),
+      verificationToken: token
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/auth/verify/:token', async (req, res) => {
+  try {
+    const decoded = JSON.parse(Buffer.from(req.params.token, 'base64url').toString('utf-8'));
+    if (!decoded?.id || decoded.exp < Date.now()) {
+      return res.status(400).json({ error: 'Verification link expired or invalid' });
+    }
+    const user = await User.findByIdAndUpdate(
+      decoded.id,
+      { emailVerified: true },
+      { new: true }
+    );
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    return res.json(user.toSafeJSON());
+  } catch {
+    return res.status(400).json({ error: 'Invalid verification link' });
+  }
+});
+
+app.post('/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+    if (!user || !verifyPassword(String(password), user.password)) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    return res.json(user.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/auth/social', async (req, res) => {
+  try {
+    const { provider } = req.body;
+    const normalizedProvider = String(provider || 'google').toLowerCase();
+    const email = `${normalizedProvider}@techmart.com`;
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        name: `${provider} User`,
+        email,
+        password: hashPassword(`social-${Date.now()}`),
+        role: 'user',
+        provider: normalizedProvider === 'github' ? 'github' : 'google'
+      });
+    }
+    return res.json(user.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/auth/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ error: 'Email is required' });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+    if (!user) return res.status(404).json({ error: 'No account found with this email' });
+
+    const resetCode = String(Math.floor(100000 + Math.random() * 900000));
+    await Otp.deleteMany({ email: normalizedEmail });
+    await Otp.create({
+      email: normalizedEmail,
+      emailOtp: resetCode,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000)
+    });
+
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    await sendVerificationEmail({
+      to: user.email,
+      name: user.name,
+      verifyUrl: `${clientUrl}/forgot-password?email=${encodeURIComponent(user.email)}&code=${resetCode}`
+    });
+
+    return res.json({
+      ok: true,
+      message: 'Password reset code sent to your email',
+      demoResetCode: resetCode
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/auth/reset-password', async (req, res) => {
+  try {
+    const { email, code, newPassword } = req.body;
+    if (!email || !code || !newPassword) {
+      return res.status(400).json({ error: 'Email, reset code, and new password are required' });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const otpRecord = await Otp.findOne({ email: normalizedEmail });
+    if (!otpRecord || otpRecord.emailOtp !== String(code).trim()) {
+      return res.status(400).json({ error: 'Invalid or expired reset code' });
+    }
+
+    await User.findOneAndUpdate(
+      { email: normalizedEmail },
+      { password: hashPassword(String(newPassword)) }
+    );
+    await Otp.deleteMany({ email: normalizedEmail });
+    return res.json({ ok: true, message: 'Password updated! You can now sign in.' });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// --- Users Admin Routes (MongoDB) ---
+app.get('/users', async (_req, res) => {
+  try {
+    const users = await User.find().sort({ createdAt: -1 });
+    return res.json(users.map((u) => u.toSafeJSON()));
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/users/:id', async (req, res) => {
+  try {
+    const { role } = req.body;
+    if (!['user', 'admin'].includes(role)) {
+      return res.status(400).json({ error: 'Invalid role' });
+    }
+    const updated = await User.findByIdAndUpdate(
+      req.params.id,
+      { role },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ error: 'User not found' });
+    return res.json(updated.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/users/:id', async (req, res) => {
+  try {
+    const deleted = await User.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'User not found' });
+    return res.json({ deleted: true, id: req.params.id });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// --- Profile & Saved Addresses Routes (MongoDB) ---
+app.put('/users/:id/profile', async (req, res) => {
+  try {
+    const { name, avatar, address, city, zipCode } = req.body;
+    const updated = await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        ...(name !== undefined ? { name: String(name).trim() } : {}),
+        ...(avatar !== undefined ? { avatar: String(avatar) } : {}),
+        ...(address !== undefined ? { address: String(address).trim() } : {}),
+        ...(city !== undefined ? { city: String(city).trim() } : {}),
+        ...(zipCode !== undefined ? { zipCode: String(zipCode).trim() } : {})
+      },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ error: 'User not found' });
+    return res.json(updated.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/users/:id/addresses', async (req, res) => {
+  try {
+    const { fullName, email, address, city, state, zipCode, country } = req.body;
+    if (!fullName || !email || !address || !city || !state || !zipCode) {
+      return res.status(400).json({ error: 'All address fields are required' });
+    }
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    user.addresses.push({
+      fullName: String(fullName).trim(),
+      email: String(email).trim(),
+      address: String(address).trim(),
+      city: String(city).trim(),
+      state: String(state).trim(),
+      zipCode: String(zipCode).trim(),
+      country: String(country || 'India').trim()
+    });
+    await user.save();
+    return res.status(201).json(user.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/users/:id/addresses/:addressId', async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    user.addresses = user.addresses.filter((a) => a._id.toString() !== req.params.addressId);
+    await user.save();
+    return res.json(user.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// --- Products Routes (db.json) ---
+app.get('/products', (_req, res) => {
+  res.json(readJsonDb().products || []);
+});
+
+app.post('/products', (req, res) => {
+  const db = readJsonDb();
+  const product = { ...req.body, id: req.body.id || String(Date.now()) };
+  db.products.unshift(product);
+  writeJsonDb(db);
+  res.status(201).json(product);
+});
+
+app.patch('/products/:id', (req, res) => {
+  const db = readJsonDb();
+  const idx = db.products.findIndex((p) => String(p.id) === String(req.params.id));
+  if (idx === -1) return res.status(404).json({ error: 'Product not found' });
+  db.products[idx] = { ...db.products[idx], ...req.body };
+  writeJsonDb(db);
+  return res.json(db.products[idx]);
+});
+
+app.delete('/products/:id', (req, res) => {
+  const db = readJsonDb();
+  db.products = db.products.filter((p) => String(p.id) !== String(req.params.id));
+  writeJsonDb(db);
+  res.json({ deleted: true });
+});
+
+app.post('/products/:id/reviews', (req, res) => {
+  const { userName, rating, comment } = req.body;
+  if (!userName || !rating || !comment) {
+    return res.status(400).json({ error: 'Name, rating, and comment are required' });
+  }
+  const numericRating = Math.min(5, Math.max(1, Number(rating)));
+  const db = readJsonDb();
+  const idx = db.products.findIndex((p) => String(p.id) === String(req.params.id));
+  if (idx === -1) return res.status(404).json({ error: 'Product not found' });
+
+  const product = db.products[idx];
+  const reviews = Array.isArray(product.reviews) ? [...product.reviews] : [];
+  reviews.unshift({
+    id: `rev-${Date.now()}`,
+    userName: String(userName).trim(),
+    rating: numericRating,
+    comment: String(comment).trim(),
+    createdAt: new Date().toISOString()
+  });
+
+  const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+  product.reviews = reviews;
+  product.reviewsCount = reviews.length;
+  product.rating = Number(avg.toFixed(1));
+
+  db.products[idx] = product;
+  writeJsonDb(db);
+  return res.status(201).json(product);
+});
+
+// --- Orders Routes (db.json) ---
+app.get('/orders', (_req, res) => {
+  res.json(readJsonDb().orders || []);
+});
+
+app.post('/orders', (req, res) => {
+  const db = readJsonDb();
+  const order = { ...req.body, id: req.body.id || `ORD-${Date.now()}` };
+  db.orders.unshift(order);
+  writeJsonDb(db);
+  res.status(201).json(order);
+});
+
+app.patch('/orders/:id', (req, res) => {
+  const db = readJsonDb();
+  const idx = db.orders.findIndex((o) => String(o.id) === String(req.params.id));
+  if (idx === -1) return res.status(404).json({ error: 'Order not found' });
+
+  const prev = db.orders[idx];
+  const nextStatus = req.body.status;
+  if (nextStatus === 'Cancelled' && prev.status !== 'Cancelled') {
+    for (const item of prev.items || []) {
+      const p = db.products.find((prod) => String(prod.id) === String(item.productId));
+      if (p) p.stock += Number(item.quantity || 1);
+    }
+  }
+
+  db.orders[idx] = { ...prev, ...req.body };
+  writeJsonDb(db);
+  return res.json(db.orders[idx]);
+});
+
+async function start() {
+  await mongoose.connect(MONGODB_URI);
+  console.log(`Connected to MongoDB at ${MONGODB_URI}`);
+  await seedDefaultUsers();
+  app.listen(PORT, () => {
+    console.log(`TechMart API server running on http://localhost:${PORT}`);
+  });
+}
+
+start().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
