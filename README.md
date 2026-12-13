@@ -14,9 +14,10 @@ A modern full-stack electronics e-commerce web application built with **React 19
 - **Product Browsing, Search & Filtering** by category, keyword, and sort order
 - **Product Details (`/product/:id`)** with technical specifications, ratings, and customer reviews
 - **Wishlist & Shopping Cart** persisted via `localStorage` and Redux Toolkit
-- **Checkout & Genuine Payment Integration (`/checkout`)**
-  - **Razorpay (UPI / Card)** live checkout with server-side order creation (`/payments/create-order`) and `HMAC-SHA256` signature verification (`/payments/verify`)
-  - **UPI Payment / BHIM UPI** QR Code, **Interactive RuPay Card** live preview & form, and **Cash on Delivery (COD)**
+- **Checkout & Payment Integration (`/checkout`)**
+  - **Razorpay (UPI / Card)**: Razorpay Checkout integration supporting sandbox payment testing and server-side payment signature verification (`/payments/create-order`, `/payments/verify`)
+  - **RuPay Card**: Interactive RuPay card preview and checkout interface
+  - **UPI Payment / BHIM UPI** QR Code and **Cash on Delivery (COD)**
 - **Profile, Saved Addresses, Order History, About & Contact** pages with split-showcase **About** hero card
 - **Day / Night Theme Switch** with smooth animated transitions
 - **Admin Dashboard (`/admin`)** for **Product** (Add/Edit/Delete), **User** (Role & Delete), and **Order** (Status updates) management
@@ -25,20 +26,24 @@ A modern full-stack electronics e-commerce web application built with **React 19
 - **Frontend:** React 19, Redux Toolkit, React Router DOM, GSAP, Lucide React, HTML5, CSS3, Vite
 - **Backend:** Node.js, Express, MongoDB (Mongoose), HS256 JWT (`node:crypto`), Razorpay REST API, Google & GitHub OAuth 2.0, Nodemailer, CORS, dotenv
 
-## Demo Credentials
-- **Customer:** `alex@techmart.com` / `user123`
-- **Admin:** `admin@techmart.com` / `admin123`
+## Demo Access
+- **Customer Demo:** `alex@techmart.com` / `user123`
+- **Admin Access:** Seeded locally in MongoDB on first server start; configure or rotate admin credentials privately in your local database rather than publishing them.
 
 ## Running Locally
 1. Install all dependencies:
    ```bash
    npm run install:all
    ```
-2. Configure `server/.env` (see `server/.env.example`) with:
-   - `MONGODB_URI`, `JWT_SECRET`
-   - `GMAIL_USER` & `GMAIL_APP_PASSWORD` (for OTP & verification emails)
-   - `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET` (for live Razorpay Test/Live Checkout)
-   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (for OAuth 2.0)
+2. Create your local environment file (Windows PowerShell):
+   ```powershell
+   Copy-Item server\.env.example server\.env
+   ```
+   Configure the credentials you need in `server/.env` (each integration is configured separately):
+   - **Database & Auth:** `MONGODB_URI`, `JWT_SECRET`
+   - **Gmail OTP / Verification:** `GMAIL_USER`, `GMAIL_APP_PASSWORD`
+   - **Razorpay Sandbox / Live:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
+   - **Google & GitHub OAuth 2.0:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
 3. Start the Express + MongoDB backend (`http://localhost:5000`):
    ```bash
    npm run dev:server

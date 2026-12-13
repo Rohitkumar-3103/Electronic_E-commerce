@@ -39,7 +39,7 @@
       "originalPrice": 144999,
       "rating": 4.9,
       "reviewsCount": 245,
-      "stock": 26,
+      "stock": 25,
       "featured": true,
       "badge": "HOT",
       "image": "/images/product/iphone16.jpg",
@@ -934,33 +934,29 @@
       }
     }
   ],
-  "users": [
-    {
-      "id": "u-admin",
-      "name": "Admin User",
-      "email": "admin@techmart.com",
-      "password": "admin123",
-      "role": "admin",
-      "createdAt": "2026-12-01T10:00:00.000Z"
-    },
-    {
-      "id": "u-101",
-      "name": "Alex Rivera",
-      "email": "alex@techmart.com",
-      "password": "user123",
-      "role": "user",
-      "createdAt": "2026-12-02T12:30:00.000Z"
-    },
-    {
-      "id": "u-1796847571026",
-      "name": "Rohit Kumar Gupta",
-      "email": "seaemperor16@gmail.com",
-      "password": "rkg@123x",
-      "role": "user",
-      "createdAt": "2026-12-09T20:19:31.026Z"
-    }
-  ],
   "orders": [
+    {
+      "id": "ORD-1797194145797",
+      "userId": "6b1afeb93db80abfb9a40eea",
+      "customerName": "Admin User",
+      "customerEmail": "admin@techmart.com",
+      "shippingAddress": "BS5, IIITA, Devghat , Prayaraj, Prayaraj, Uttar Pradesh, 211015, India",
+      "paymentMethod": "RuPay Card",
+      "items": [
+        {
+          "productId": "2",
+          "name": "iPhone 16 Pro Max",
+          "image": "/images/product/iphone16.jpg",
+          "price": 139999,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 139999,
+      "shipping": 0,
+      "total": 139999,
+      "status": "Delivered",
+      "createdAt": "2026-12-13T20:35:45.797Z"
+    },
     {
       "id": "ORD-4125",
       "userId": "6b1b009fe608a60bef6bcb13",
