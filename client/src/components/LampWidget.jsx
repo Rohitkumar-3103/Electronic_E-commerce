@@ -13,8 +13,8 @@ const LAMP_COLORS = [
 
 export { LAMP_COLORS };
 
-const WIRE_START = { x: 216, y: 146 };
-const WIRE_END = { x: -85, y: 194 };
+const WIRE_START = { x: 266, y: 146 };
+const WIRE_END = { x: -35, y: 194 };
 const SLACK_Y = 226;
 const TAUT_Y = 194;
 
@@ -34,7 +34,7 @@ export default function LampWidget({
   const wireRef = useRef(null);
   const pulseRef = useRef(null);
   const bulbRef = useRef(null);
-  const wireState = useRef({ cx: 130, cy: SLACK_Y });
+  const wireState = useRef({ cx: 180, cy: SLACK_Y });
   const firstRun = useRef(true);
 
   // Drop-in on mount
@@ -51,8 +51,8 @@ export default function LampWidget({
         })
         .fromTo(
           bodyRef.current,
-          { rotation: 7, svgOrigin: '150 0' },
-          { rotation: 0, svgOrigin: '150 0', duration: 2.4, ease: 'elastic.out(1, 0.25)' },
+          { rotation: 7, svgOrigin: '200 0' },
+          { rotation: 0, svgOrigin: '200 0', duration: 2.4, ease: 'elastic.out(1, 0.25)' },
           0.95
         );
     }, rootRef);
@@ -64,9 +64,9 @@ export default function LampWidget({
     if (firstRun.current) {
       firstRun.current = false;
       if (isOn) {
-        wireState.current.cx = 120;
+        wireState.current.cx = 170;
         wireState.current.cy = TAUT_Y;
-        wireRef.current?.setAttribute('d', wirePath(120, TAUT_Y));
+        wireRef.current?.setAttribute('d', wirePath(170, TAUT_Y));
       }
       return undefined;
     }
@@ -77,7 +77,7 @@ export default function LampWidget({
     const ctx = gsap.context(() => {
       const w = wireState.current;
       if (reduced) {
-        w.cx = isOn ? 120 : 130;
+        w.cx = isOn ? 170 : 180;
         w.cy = isOn ? TAUT_Y : SLACK_Y;
         draw();
         return;
@@ -85,8 +85,8 @@ export default function LampWidget({
       // pull-cord yank: lamp sways
       gsap.fromTo(
         bodyRef.current,
-        { rotation: isOn ? -3.5 : 2.5, svgOrigin: '150 0' },
-        { rotation: 0, svgOrigin: '150 0', duration: 2.2, ease: 'elastic.out(1, 0.28)' }
+        { rotation: isOn ? -3.5 : 2.5, svgOrigin: '200 0' },
+        { rotation: 0, svgOrigin: '200 0', duration: 2.2, ease: 'elastic.out(1, 0.28)' }
       );
 
       if (isOn) {
@@ -94,8 +94,8 @@ export default function LampWidget({
         gsap
           .timeline()
           // wire snaps tight with an elastic overshoot
-          .to(w, { cy: TAUT_Y - 14, cx: 140, duration: 0.28, ease: 'power2.in', onUpdate: draw })
-          .to(w, { cy: TAUT_Y, cx: 120, duration: 1.45, ease: 'elastic.out(1.1, 0.22)', onUpdate: draw })
+          .to(w, { cy: TAUT_Y - 14, cx: 190, duration: 0.28, ease: 'power2.in', onUpdate: draw })
+          .to(w, { cy: TAUT_Y, cx: 170, duration: 1.45, ease: 'elastic.out(1.1, 0.22)', onUpdate: draw })
           // bulb flicker
           .fromTo(
             bulbRef.current,
@@ -129,7 +129,7 @@ export default function LampWidget({
       } else {
         gsap.set(pulseRef.current, { opacity: 0 });
         gsap.to(w, {
-          cx: 130,
+          cx: 180,
           cy: SLACK_Y,
           duration: 1.35,
           ease: 'bounce.out',
@@ -169,7 +169,7 @@ export default function LampWidget({
         aria-label={isOn ? 'Switch off lamp' : 'Switch on lamp'}
         title={isOn ? 'Click to switch off lamp' : 'Click to switch on lamp'}
       >
-        <svg viewBox="-50 0 360 245" className="lamp-svg">
+        <svg viewBox="0 0 360 245" className="lamp-svg">
           <defs>
             <linearGradient
               id="lampCeilingWireGrad"
@@ -205,10 +205,10 @@ export default function LampWidget({
             </linearGradient>
           </defs>
 
-          {/* Volumetric light cone locked to bulb center (150, 152) */}
+          {/* Volumetric light cone locked to bulb center (200, 152) */}
           {isOn && (
             <polygon
-              points="132,152 168,152 305,455 -5,455"
+              points="182,152 218,152 355,455 45,455"
               fill="url(#lampBeamGrad)"
               style={{ pointerEvents: 'none' }}
             />
@@ -217,7 +217,7 @@ export default function LampWidget({
           {/* Elastic power wire running smoothly to the auth panel edge */}
           <path
             ref={wireRef}
-            d={wirePath(130, SLACK_Y)}
+            d={wirePath(180, SLACK_Y)}
             fill="none"
             stroke={isOn ? resolvedColor.hex : '#334155'}
             strokeWidth={isOn ? '3.2' : '2.4'}
@@ -232,7 +232,7 @@ export default function LampWidget({
           {isOn && (
             <>
               <circle
-                cx="-85"
+                cx="-35"
                 cy="194"
                 r="5"
                 fill={resolvedColor.hex}
@@ -246,7 +246,7 @@ export default function LampWidget({
                 <animateMotion
                   dur="2.6s"
                   repeatCount="indefinite"
-                  path="M 216 146 Q 120 194 -85 194"
+                  path="M 266 146 Q 170 194 -35 194"
                 />
               </circle>
               <circle
@@ -259,7 +259,7 @@ export default function LampWidget({
                   dur="2.6s"
                   begin="1.3s"
                   repeatCount="indefinite"
-                  path="M 216 146 Q 120 194 -85 194"
+                  path="M 266 146 Q 170 194 -35 194"
                 />
               </circle>
             </>
@@ -268,8 +268,8 @@ export default function LampWidget({
           <circle
             ref={pulseRef}
             r="6"
-            cx="218"
-            cy="148"
+            cx="266"
+            cy="146"
             opacity="0"
             fill="#ffffff"
             style={{ filter: `drop-shadow(0 0 12px ${resolvedColor.hex})` }}
@@ -278,9 +278,9 @@ export default function LampWidget({
           <g ref={bodyRef}>
           {/* Ceiling suspension wire (locked to cap center) */}
           <line
-            x1="150"
+            x1="200"
             y1="-140"
-            x2="150"
+            x2="200"
             y2="74"
             stroke="url(#lampCeilingWireGrad)"
             strokeWidth="2.4"
@@ -288,16 +288,16 @@ export default function LampWidget({
 
           {/* Left pull cord */}
           <line
-            x1="104"
+            x1="154"
             y1="147"
-            x2="104"
+            x2="154"
             y2={isOn ? '186' : '172'}
             stroke="#64748b"
             strokeWidth="2.2"
             className="lamp-pull-line"
           />
           <circle
-            cx="104"
+            cx="154"
             cy={isOn ? '191' : '177'}
             r="4.8"
             fill={isOn ? resolvedColor.hex : '#94a3b8'}
@@ -305,16 +305,16 @@ export default function LampWidget({
           />
 
           {/* Lamp shade */}
-          <rect x="137" y="70" width="26" height="14" rx="4" fill="#2c3347" />
+          <rect x="187" y="70" width="26" height="14" rx="4" fill="#2c3347" />
           <polygon
-            points="114,82 186,82 222,148 78,148"
+            points="164,82 236,82 272,148 128,148"
             fill="url(#lampShadeGrad)"
             stroke={isOn ? 'rgba(255,255,255,0.2)' : '#334155'}
             strokeWidth="1.6"
           />
-          <line x1="122" y1="88" x2="178" y2="88" stroke="url(#lampShadeSheen)" strokeWidth="2" />
+          <line x1="172" y1="88" x2="228" y2="88" stroke="url(#lampShadeSheen)" strokeWidth="2" />
           <ellipse
-            cx="150"
+            cx="200"
             cy="148"
             rx="72"
             ry="10"
@@ -326,7 +326,7 @@ export default function LampWidget({
 
           {/* Bulb glow + sine-wave filament */}
           <circle
-            cx="150"
+            cx="200"
             cy="153"
             r="20"
             fill={isOn ? 'url(#lampBulbGrad)' : '#1e293b'}
@@ -339,7 +339,7 @@ export default function LampWidget({
             }
           />
           <path
-            d="M 140 153 Q 145 143 150 153 T 160 153"
+            d="M 190 153 Q 195 143 200 153 T 210 153"
             fill="none"
             stroke={isOn ? '#ffffff' : '#64748b'}
             strokeWidth="2"
@@ -349,7 +349,7 @@ export default function LampWidget({
 
           {/* Front indicator ring */}
           <circle
-            cx="150"
+            cx="200"
             cy="115"
             r="8.5"
             fill="#1e293b"
