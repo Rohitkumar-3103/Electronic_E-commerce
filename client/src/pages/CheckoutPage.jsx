@@ -35,7 +35,7 @@ export default function CheckoutPage({ onNotify }) {
   const [stateName, setStateName] = useState('');
   const [zipCode, setZipCode] = useState(user?.zipCode || '');
   const [country, setCountry] = useState('India');
-  const [paymentMethod, setPaymentMethod] = useState('Navi UPI');
+  const [paymentMethod, setPaymentMethod] = useState('Razorpay');
   const [submitting, setSubmitting] = useState(false);
   const [savingAddr, setSavingAddr] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
@@ -396,7 +396,6 @@ export default function CheckoutPage({ onNotify }) {
               {[
                 { id: 'Razorpay', label: 'Razorpay (UPI/Card)', img: '/images/payment/UPI.png' },
                 { id: 'UPI Payment', label: 'UPI Payment', img: '/images/payment/UPI.png' },
-                { id: 'Navi UPI', label: 'Navi UPI', img: '/images/payment/navi.png' },
                 { id: 'RuPay Card', label: 'RuPay Card', img: '/images/payment/RuPay.png' },
                 { id: 'BHIM UPI', label: 'BHIM UPI', img: '/images/payment/BHIM.png' },
                 { id: 'Cash on Delivery', label: 'Cash on Delivery', img: null }
@@ -429,7 +428,7 @@ export default function CheckoutPage({ onNotify }) {
               })}
             </div>
 
-            {['UPI Payment', 'Navi UPI', 'BHIM UPI'].includes(paymentMethod) && (
+            {['UPI Payment', 'BHIM UPI'].includes(paymentMethod) && (
               <div className="upi-qr-box">
                 <img src="/images/payment/upi-qr.jpg" alt="Scan & Pay via UPI QR" />
                 <p>

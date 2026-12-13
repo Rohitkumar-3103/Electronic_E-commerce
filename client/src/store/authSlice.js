@@ -98,6 +98,22 @@ export const socialLoginUser = createAsyncThunk(
   }
 );
 
+export const completeOAuthLogin = createAsyncThunk(
+  'auth/completeOAuthLogin',
+  async (token, { rejectWithValue }) => {
+    try {
+      const user = await apiRequest('/auth/me', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const fullUser = { ...user, token };
+      localStorage.setItem('techmart_user', JSON.stringify(fullUser));
+      return fullUser;
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
 export const fetchUsers = createAsyncThunk('auth/fetchUsers', async () => {
   return apiRequest('/users');
 });
@@ -251,6 +267,18 @@ const authSlice = createSlice({
         state.user = action.payload;
       })
       .addCase(socialLoginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
+      .addCase(completeOAuthLogin.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(completeOAuthLogin.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+      })
+      .addCase(completeOAuthLogin.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || action.error.message;
       })

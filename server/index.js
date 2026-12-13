@@ -248,6 +248,182 @@ app.post('/auth/login', async (req, res) => {
   }
 });
 
+app.get('/auth/me', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.auth.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    return res.json(user.toSafeJSON());
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/auth/oauth/status', (_req, res) => {
+  res.json({
+    google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    github: Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET)
+  });
+});
+
+app.get('/auth/google', (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    return res.status(400).json({ error: 'GOOGLE_CLIENT_ID is not configured in server/.env' });
+  }
+  const serverUrl = process.env.SERVER_URL || `http://localhost:${PORT}`;
+  const redirectUri = `${serverUrl}/auth/google/callback`;
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    prompt: 'select_account'
+  });
+  return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+});
+
+app.get('/auth/google/callback', async (req, res) => {
+  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  try {
+    const { code } = req.query;
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    if (!code || !clientId || !clientSecret) {
+      return res.redirect(`${clientUrl}/login?oauthError=${encodeURIComponent('Google OAuth failed')}`);
+    }
+
+    const serverUrl = process.env.SERVER_URL || `http://localhost:${PORT}`;
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code: String(code),
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: `${serverUrl}/auth/google/callback`,
+        grant_type: 'authorization_code'
+      })
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      return res.redirect(`${clientUrl}/login?oauthError=${encodeURIComponent('Google token exchange failed')}`);
+    }
+
+    const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    const profile = await profileRes.json();
+    const email = String(profile.email || '').trim().toLowerCase();
+    if (!email) {
+      return res.redirect(`${clientUrl}/login?oauthError=${encodeURIComponent('Google email unavailable')}`);
+    }
+
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        name: profile.name || email.split('@')[0],
+        email,
+        avatar: profile.picture || '',
+        password: hashPassword(`google-${crypto.randomUUID()}`),
+        role: 'user',
+        provider: 'google',
+        emailVerified: true
+      });
+    } else if (!user.avatar && profile.picture) {
+      user.avatar = profile.picture;
+      user.emailVerified = true;
+      await user.save();
+    }
+
+    const { token } = issueAuthResponse(user);
+    return res.redirect(`${clientUrl}/login?oauthToken=${encodeURIComponent(token)}`);
+  } catch (err) {
+    return res.redirect(`${clientUrl}/login?oauthError=${encodeURIComponent(err.message)}`);
+  }
+});
+
+app.get('/auth/github', (_req, res) => {
+  const clientId = process.env.GITHUB_CLIENT_ID;
+  if (!clientId) {
+    return res.status(400).json({ error: 'GITHUB_CLIENT_ID is not configured in server/.env' });
+  }
+  const serverUrl = process.env.SERVER_URL || `http://localhost:${PORT}`;
+  const redirectUri = `${serverUrl}/auth/github/callback`;
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    scope: 'read:user user:email'
+  });
+  return res.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
+});
+
+app.get('/auth/github/callback', async (req, res) => {
+  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  try {
+    const { code } = req.query;
+    const clientId = process.env.GITHUB_CLIENT_ID;
+    const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+    if (!code || !clientId || !clientSecret) {
+      return res.redirect(`${clientUrl}/login?oauthError=${encodeURIComponent('GitHub OAuth failed')}`);
+    }
+
+    const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        code: String(code)
+      })
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      return res.redirect(`${clientUrl}/login?oauthError=${encodeURIComponent('GitHub token exchange failed')}`);
+    }
+
+    const ghHeaders = {
+      Authorization: `Bearer ${tokenData.access_token}`,
+      'User-Agent': 'TechMart-App'
+    };
+    const userRes = await fetch('https://api.github.com/user', { headers: ghHeaders });
+    const ghUser = await userRes.json();
+
+    let email = ghUser.email;
+    if (!email) {
+      const emailsRes = await fetch('https://api.github.com/user/emails', { headers: ghHeaders });
+      const emails = await emailsRes.json();
+      const primary = Array.isArray(emails) ? emails.find((e) => e.primary && e.verified) || emails[0] : null;
+      email = primary?.email;
+    }
+
+    const normalizedEmail = String(email || `${ghUser.login}@users.noreply.github.com`).trim().toLowerCase();
+    let user = await User.findOne({ email: normalizedEmail });
+    if (!user) {
+      user = await User.create({
+        name: ghUser.name || ghUser.login || 'GitHub User',
+        email: normalizedEmail,
+        avatar: ghUser.avatar_url || '',
+        password: hashPassword(`github-${crypto.randomUUID()}`),
+        role: 'user',
+        provider: 'github',
+        emailVerified: true
+      });
+    } else if (!user.avatar && ghUser.avatar_url) {
+      user.avatar = ghUser.avatar_url;
+      user.emailVerified = true;
+      await user.save();
+    }
+
+    const { token } = issueAuthResponse(user);
+    return res.redirect(`${clientUrl}/login?oauthToken=${encodeURIComponent(token)}`);
+  } catch (err) {
+    return res.redirect(`${clientUrl}/login?oauthError=${encodeURIComponent(err.message)}`);
+  }
+});
+
 app.post('/auth/social', async (req, res) => {
   try {
     const { provider } = req.body;

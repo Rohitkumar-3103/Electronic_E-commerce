@@ -17,8 +17,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import LampWidget, { LAMP_COLORS } from '../components/LampWidget.jsx';
 import { LightParticles, SuccessBurst } from '../components/LightParticles.jsx';
+import { apiRequest } from '../api.js';
 import {
   clearAuthError,
+  completeOAuthLogin,
   loginUser,
   sendSignupOtp,
   socialLoginUser,
@@ -227,6 +229,34 @@ export default function AuthPage({ mode = 'login', onNotify }) {
 
   useEffect(() => () => clearOtpCascade(), []);
 
+  // Handle Google / GitHub OAuth callback redirect (?oauthToken=... or ?oauthError=...)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const oauthToken = params.get('oauthToken');
+    const oauthError = params.get('oauthError');
+    if (oauthError) {
+      onNotify?.(oauthError);
+      navigate('/login', { replace: true });
+      return;
+    }
+    if (oauthToken) {
+      setLampOn(true);
+      setPanelOn(true);
+      isAuthenticatingRef.current = true;
+      dispatch(completeOAuthLogin(oauthToken)).then((res) => {
+        if (completeOAuthLogin.fulfilled.match(res)) {
+          setLoginSuccess({
+            title: 'Login Successful',
+            subtitle: `Welcome back, ${res.payload.name}!`
+          });
+          onNotify?.(`Welcome back, ${res.payload.name}!`);
+        } else {
+          isAuthenticatingRef.current = false;
+        }
+      });
+    }
+  }, [location.search, dispatch, navigate, onNotify]);
+
   useEffect(() => {
     if (resendCooldown <= 0) return;
     const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
@@ -268,6 +298,16 @@ export default function AuthPage({ mode = 'login', onNotify }) {
 
   async function handleSocialLogin(provider) {
     if (!panelOn) return;
+    const key = String(provider || '').toLowerCase();
+    try {
+      const status = await apiRequest('/auth/oauth/status');
+      if (status?.[key]) {
+        window.location.href = `/api/auth/${key}`;
+        return;
+      }
+    } catch {
+      // Fall back to demo social login if status check fails
+    }
     isAuthenticatingRef.current = true;
     const res = await dispatch(socialLoginUser(provider));
     if (socialLoginUser.fulfilled.match(res)) {
