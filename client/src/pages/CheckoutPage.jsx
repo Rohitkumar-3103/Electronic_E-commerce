@@ -454,7 +454,35 @@ export default function CheckoutPage({ onNotify }) {
               <div className="rupay-card-section">
                 <div className="rupay-visual-card">
                   <div className="rupay-card-top">
-                    <span className="rupay-emv-chip" aria-hidden="true" />
+                    <svg
+                      className="rupay-emv-chip-svg"
+                      viewBox="0 0 54 38"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <linearGradient id="emvGold" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#fde047" />
+                          <stop offset="100%" stopColor="#f59e0b" />
+                        </linearGradient>
+                      </defs>
+                      <rect
+                        x="1.5"
+                        y="1.5"
+                        width="51"
+                        height="35"
+                        rx="7"
+                        fill="url(#emvGold)"
+                        stroke="#3b2f1e"
+                        strokeWidth="1.6"
+                      />
+                      <path
+                        d="M 20 1.5 C 23 8 15 11 15 19 C 15 27 23 30 20 36.5 M 34 1.5 C 31 8 39 11 39 19 C 39 27 31 30 34 36.5 M 1.5 13 H 16.5 M 1.5 25 H 16.5 M 37.5 13 H 52.5 M 37.5 25 H 52.5"
+                        fill="none"
+                        stroke="#3b2f1e"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                     <img src="/images/payment/RuPay.png" alt="RuPay" className="rupay-card-logo" />
                   </div>
                   <div className="rupay-card-number">

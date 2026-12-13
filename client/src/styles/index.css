@@ -4108,6 +4108,7 @@ h3,
 /* RuPay Card Live Preview & Form */
 .rupay-card-section {
   margin-top: 1.15rem;
+  margin-bottom: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -4136,17 +4137,14 @@ h3,
   justify-content: space-between;
 }
 
-.rupay-emv-chip {
-  width: 44px;
-  height: 32px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
-  border: 1px solid #ca8a04;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+.rupay-emv-chip-svg {
+  width: 48px;
+  height: 34px;
+  display: block;
 }
 
 .rupay-card-logo {
-  height: 28px;
+  height: 38px;
   width: auto;
   object-fit: contain;
 }
@@ -4218,6 +4216,8 @@ h3,
   font-size: 0.95rem;
   outline: none;
   transition: border-color 0.2s;
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  -webkit-text-fill-color: var(--text);
 }
 
 .rupay-field input:focus {
