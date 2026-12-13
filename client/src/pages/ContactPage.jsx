@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Clock, Mail, MapPin, MessageSquare, Phone, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function ContactPage({ onNotify }) {
@@ -31,7 +31,23 @@ export default function ContactPage({ onNotify }) {
         <span className="cat-chip active">Contact</span>
       </div>
 
-      <h1 style={{ fontSize: '1.85rem', marginBottom: '0.35rem' }}>Contact Us</h1>
+      <h1 style={{ fontSize: '1.85rem', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '38px',
+            height: '38px',
+            borderRadius: '11px',
+            background: 'rgba(99, 102, 241, 0.12)',
+            color: 'var(--accent)'
+          }}
+        >
+          <MessageSquare size={20} />
+        </span>
+        Contact Us
+      </h1>
       <p style={{ color: 'var(--muted)', marginBottom: '1.5rem' }}>
         Have a question about an order, warranty, or product? Reach out to the TechMart team.
       </p>
