@@ -54,6 +54,54 @@ flowchart TB
     PAY <--> RAZORPAY
 ```
 
+### Five-Layer Architecture Diagram
+
+The following view focuses on the five logical layers and their main responsibilities.
+
+```mermaid
+flowchart TB
+    USER["Customer / Administrator"]
+
+    subgraph L1["1. PRESENTATION LAYER"]
+        UI["React 19 UI Components"]
+        ROUTER["React Router DOM"]
+        REDUX["Redux Toolkit"]
+        UI --> ROUTER
+        UI --> REDUX
+    end
+
+    LOCAL[("Browser localStorage<br/>Cart · Wishlist · Theme · Session")]
+
+    subgraph L2["2. API & APPLICATION LAYER"]
+        API["Node.js + Express REST API"]
+        AUTH["HS256 JWT Authentication<br/>Authorization Middleware"]
+        LOGIC["Business Logic<br/>Products · Orders · Inventory"]
+        API --> AUTH --> LOGIC
+    end
+
+    subgraph L3["3. DATA PERSISTENCE LAYER"]
+        MONGO[("MongoDB + Mongoose<br/>Users · Profiles · Addresses · OTP")]
+        JSON[("db.json<br/>Products · Reviews · Orders")]
+    end
+
+    subgraph L4["4. EXTERNAL INTEGRATION LAYER"]
+        GOOGLE["Google OAuth 2.0"]
+        GITHUB["GitHub OAuth 2.0"]
+        EMAIL["Gmail / Nodemailer"]
+        RAZORPAY["Razorpay Checkout API"]
+    end
+
+    USER --> UI
+    REDUX <--> LOCAL
+    UI <-->|"HTTP / JSON"| API
+    LOGIC <--> MONGO
+    LOGIC <--> JSON
+    AUTH <--> GOOGLE
+    AUTH <--> GITHUB
+    AUTH --> EMAIL
+    LOGIC <--> RAZORPAY
+```
+
 ### Architecture Layers
 
 1. **Presentation Layer — React 19:** React components render the storefront, product details, authentication, cart, checkout, customer profile, order history, and admin dashboard. React Router DOM handles navigation, Redux Toolkit manages application state, and GSAP powers interface animations.
