@@ -7,8 +7,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Otp } from './models/Otp.js';
 import { User } from './models/User.js';
+import { requireAdmin, requireAuth, requireSelfOrAdmin } from './middleware/auth.js';
+import { signJwt, verifyJwt } from './utils/jwt.js';
 import { sendVerificationEmail } from './utils/mailer.js';
 import { hashPassword, verifyPassword } from './utils/password.js';
+
+function issueAuthResponse(user) {
+  const safe = user.toSafeJSON();
+  const token = signJwt({ id: safe.id, email: safe.email, role: safe.role });
+  return { ...safe, token };
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -89,10 +97,21 @@ app.post('/auth/send-signup-otp', async (req, res) => {
       expiresAt: new Date(Date.now() + 10 * 60 * 1000)
     });
 
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const emailResult = await sendVerificationEmail({
+      to: normalizedEmail,
+      name: String(name).trim(),
+      verifyUrl: `${clientUrl}/login?otp=${emailOtp}`
+    });
+
+    const isProd = process.env.NODE_ENV === 'production';
     return res.json({
       ok: true,
-      message: 'Verification OTP sent to your Gmail',
-      demoEmailOtp: emailOtp
+      emailSent: emailResult.sent,
+      message: emailResult.sent
+        ? 'Verification OTP sent to your Gmail'
+        : 'Verification OTP generated (configure server/.env for real Gmail)',
+      ...(!emailResult.sent && !isProd ? { demoEmailOtp: emailOtp } : {})
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -132,7 +151,7 @@ app.post('/auth/verify-signup-otp', async (req, res) => {
     });
 
     await Otp.deleteMany({ email: normalizedEmail });
-    return res.status(201).json(user.toSafeJSON());
+    return res.status(201).json(issueAuthResponse(user));
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -164,9 +183,10 @@ app.post('/auth/register', async (req, res) => {
       phoneVerified: false
     });
 
-    const token = Buffer.from(
-      JSON.stringify({ id: user._id.toString(), email: user.email, exp: Date.now() + 3600000 })
-    ).toString('base64url');
+    const token = signJwt(
+      { id: user._id.toString(), email: user.email, purpose: 'email_verify' },
+      3600
+    );
 
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
     const verifyUrl = `${clientUrl}/verify/${token}`;
@@ -176,13 +196,14 @@ app.post('/auth/register', async (req, res) => {
       verifyUrl
     });
 
+    const isProd = process.env.NODE_ENV === 'production';
     return res.status(201).json({
       message: emailResult.sent
         ? 'Verification email sent to your Gmail inbox!'
         : 'Account created (configure server/.env to send real Gmail)',
       emailSent: emailResult.sent,
       user: user.toSafeJSON(),
-      verificationToken: token
+      ...(!emailResult.sent && !isProd ? { verificationToken: token } : {})
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -191,8 +212,8 @@ app.post('/auth/register', async (req, res) => {
 
 app.get('/auth/verify/:token', async (req, res) => {
   try {
-    const decoded = JSON.parse(Buffer.from(req.params.token, 'base64url').toString('utf-8'));
-    if (!decoded?.id || decoded.exp < Date.now()) {
+    const decoded = verifyJwt(req.params.token);
+    if (!decoded?.id || decoded.purpose !== 'email_verify') {
       return res.status(400).json({ error: 'Verification link expired or invalid' });
     }
     const user = await User.findByIdAndUpdate(
@@ -201,7 +222,7 @@ app.get('/auth/verify/:token', async (req, res) => {
       { new: true }
     );
     if (!user) return res.status(404).json({ error: 'User not found' });
-    return res.json(user.toSafeJSON());
+    return res.json(issueAuthResponse(user));
   } catch {
     return res.status(400).json({ error: 'Invalid verification link' });
   }
@@ -220,7 +241,7 @@ app.post('/auth/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    return res.json(user.toSafeJSON());
+    return res.json(issueAuthResponse(user));
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -241,7 +262,7 @@ app.post('/auth/social', async (req, res) => {
         provider: normalizedProvider === 'github' ? 'github' : 'google'
       });
     }
-    return res.json(user.toSafeJSON());
+    return res.json(issueAuthResponse(user));
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
@@ -264,16 +285,18 @@ app.post('/auth/forgot-password', async (req, res) => {
     });
 
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
-    await sendVerificationEmail({
+    const emailResult = await sendVerificationEmail({
       to: user.email,
       name: user.name,
       verifyUrl: `${clientUrl}/forgot-password?email=${encodeURIComponent(user.email)}&code=${resetCode}`
     });
 
+    const isProd = process.env.NODE_ENV === 'production';
     return res.json({
       ok: true,
+      emailSent: emailResult.sent,
       message: 'Password reset code sent to your email',
-      demoResetCode: resetCode
+      ...(!emailResult.sent && !isProd ? { demoResetCode: resetCode } : {})
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -307,7 +330,7 @@ app.post('/auth/reset-password', async (req, res) => {
 });
 
 // --- Users Admin Routes (MongoDB) ---
-app.get('/users', async (_req, res) => {
+app.get('/users', requireAuth, requireAdmin, async (_req, res) => {
   try {
     const users = await User.find().sort({ createdAt: -1 });
     return res.json(users.map((u) => u.toSafeJSON()));
@@ -316,7 +339,7 @@ app.get('/users', async (_req, res) => {
   }
 });
 
-app.patch('/users/:id', async (req, res) => {
+app.patch('/users/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { role } = req.body;
     if (!['user', 'admin'].includes(role)) {
@@ -334,7 +357,7 @@ app.patch('/users/:id', async (req, res) => {
   }
 });
 
-app.delete('/users/:id', async (req, res) => {
+app.delete('/users/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const deleted = await User.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ error: 'User not found' });
@@ -345,7 +368,7 @@ app.delete('/users/:id', async (req, res) => {
 });
 
 // --- Profile & Saved Addresses Routes (MongoDB) ---
-app.put('/users/:id/profile', async (req, res) => {
+app.put('/users/:id/profile', requireAuth, requireSelfOrAdmin, async (req, res) => {
   try {
     const { name, avatar, address, city, zipCode } = req.body;
     const updated = await User.findByIdAndUpdate(
@@ -366,7 +389,7 @@ app.put('/users/:id/profile', async (req, res) => {
   }
 });
 
-app.post('/users/:id/addresses', async (req, res) => {
+app.post('/users/:id/addresses', requireAuth, requireSelfOrAdmin, async (req, res) => {
   try {
     const { fullName, email, address, city, state, zipCode, country } = req.body;
     if (!fullName || !email || !address || !city || !state || !zipCode) {
@@ -391,7 +414,7 @@ app.post('/users/:id/addresses', async (req, res) => {
   }
 });
 
-app.delete('/users/:id/addresses/:addressId', async (req, res) => {
+app.delete('/users/:id/addresses/:addressId', requireAuth, requireSelfOrAdmin, async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ error: 'User not found' });
@@ -408,7 +431,7 @@ app.get('/products', (_req, res) => {
   res.json(readJsonDb().products || []);
 });
 
-app.post('/products', (req, res) => {
+app.post('/products', requireAuth, requireAdmin, (req, res) => {
   const db = readJsonDb();
   const product = { ...req.body, id: req.body.id || String(Date.now()) };
   db.products.unshift(product);
@@ -416,7 +439,7 @@ app.post('/products', (req, res) => {
   res.status(201).json(product);
 });
 
-app.patch('/products/:id', (req, res) => {
+app.patch('/products/:id', requireAuth, requireAdmin, (req, res) => {
   const db = readJsonDb();
   const idx = db.products.findIndex((p) => String(p.id) === String(req.params.id));
   if (idx === -1) return res.status(404).json({ error: 'Product not found' });
@@ -425,14 +448,14 @@ app.patch('/products/:id', (req, res) => {
   return res.json(db.products[idx]);
 });
 
-app.delete('/products/:id', (req, res) => {
+app.delete('/products/:id', requireAuth, requireAdmin, (req, res) => {
   const db = readJsonDb();
   db.products = db.products.filter((p) => String(p.id) !== String(req.params.id));
   writeJsonDb(db);
   res.json({ deleted: true });
 });
 
-app.post('/products/:id/reviews', (req, res) => {
+app.post('/products/:id/reviews', requireAuth, (req, res) => {
   const { userName, rating, comment } = req.body;
   if (!userName || !rating || !comment) {
     return res.status(400).json({ error: 'Name, rating, and comment are required' });
@@ -463,19 +486,69 @@ app.post('/products/:id/reviews', (req, res) => {
 });
 
 // --- Orders Routes (db.json) ---
-app.get('/orders', (_req, res) => {
-  res.json(readJsonDb().orders || []);
+app.get('/orders', requireAuth, (req, res) => {
+  const orders = readJsonDb().orders || [];
+  if (req.auth.role === 'admin') {
+    return res.json(orders);
+  }
+  return res.json(orders.filter((o) => String(o.userId) === String(req.auth.id)));
 });
 
-app.post('/orders', (req, res) => {
+app.post('/orders', requireAuth, (req, res) => {
   const db = readJsonDb();
-  const order = { ...req.body, id: req.body.id || `ORD-${Date.now()}` };
+  const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
+  if (rawItems.length === 0) {
+    return res.status(400).json({ error: 'Order must contain at least one item' });
+  }
+
+  let subtotal = 0;
+  const verifiedItems = [];
+
+  for (const item of rawItems) {
+    const prod = db.products.find((p) => String(p.id) === String(item.productId));
+    if (!prod) {
+      return res.status(404).json({ error: `Product not found: ${item.productId}` });
+    }
+    const qty = Math.max(1, Number(item.quantity || 1));
+    if (Number(prod.stock) < qty) {
+      return res.status(400).json({ error: `Insufficient stock for ${prod.name}` });
+    }
+    const unitPrice = Number(prod.price);
+    subtotal += unitPrice * qty;
+    verifiedItems.push({
+      productId: prod.id,
+      name: prod.name,
+      image: prod.image,
+      price: unitPrice,
+      quantity: qty
+    });
+  }
+
+  // Deduct verified stock
+  for (const item of verifiedItems) {
+    const prod = db.products.find((p) => String(p.id) === String(item.productId));
+    if (prod) prod.stock = Math.max(0, Number(prod.stock) - item.quantity);
+  }
+
+  const shipping = subtotal >= 5000 ? 0 : 99;
+  const order = {
+    ...req.body,
+    id: `ORD-${Date.now()}`,
+    userId: req.auth.id,
+    items: verifiedItems,
+    subtotal,
+    shipping,
+    total: subtotal + shipping,
+    status: 'Processing',
+    createdAt: new Date().toISOString()
+  };
+
   db.orders.unshift(order);
   writeJsonDb(db);
-  res.status(201).json(order);
+  return res.status(201).json(order);
 });
 
-app.patch('/orders/:id', (req, res) => {
+app.patch('/orders/:id', requireAuth, requireAdmin, (req, res) => {
   const db = readJsonDb();
   const idx = db.orders.findIndex((o) => String(o.id) === String(req.params.id));
   if (idx === -1) return res.status(404).json({ error: 'Order not found' });
